@@ -2058,6 +2058,39 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   .enter {opacity:1; transform:none}
 }
 
+/* 留言权限二选一与装扮：沿用现有玻璃/金色语言 */
+.visibility-choices,.decor-choices{display:grid;gap:8px}
+.visibility-choices{grid-template-columns:1fr 1fr}
+.decor-choices{grid-template-columns:repeat(3,1fr)}
+.visibility-choice,.decor-choice{
+  min-height:52px;flex-direction:column;gap:2px;padding:8px 6px;
+  border:1px solid #b4d0f540;border-radius:11px;color:#d7e5f6;
+  background:#0a1f403d;font-size:14px;
+  transition:background .24s,border-color .24s,transform .24s;
+}
+.visibility-choice small{font-size:11px;opacity:.85;line-height:1.5}
+.decor-choice{min-height:46px;font-size:13px}
+.visibility-choice:hover,.decor-choice:hover{background:#b1c9dc1a}
+.visibility-choice[aria-checked="true"],.decor-choice[aria-checked="true"]{
+  border-color:#ffda91;color:#ffdf9e;background:#ffcb721a;
+}
+.visibility-hint{margin:9px 2px 0;color:#bfd1eb;font-size:12.5px;line-height:1.75;text-align:center}
+.decor-preview{position:relative;height:308px;margin:2px auto 14px}
+.decor-preview .tree-art{position:absolute}
+.decor-group{margin-bottom:15px}
+.letter-tag{flex:none;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;white-space:nowrap}
+.share-created{width:100%;margin-bottom:10px}
+.decor-entry{width:100%;margin:0 0 4px}
+#ornaments [data-icon="envelope"] .ornament-inner,
+#ornaments [data-icon="candy"] .ornament-inner,
+#ornaments [data-icon="stocking"] .ornament-inner{background:linear-gradient(145deg,#ef5a56,#8c1533)}
+#ornaments [data-icon="gingerbread"] .ornament-inner,
+#ornaments [data-icon="cocoa"] .ornament-inner{background:linear-gradient(145deg,#c98a4b,#6e3a1c)}
+#ornaments [data-icon="pinecone"] .ornament-inner,
+#ornaments [data-icon="holly"] .ornament-inner{background:linear-gradient(145deg,#25a783,#084c51)}
+#ornaments [data-icon="snowman"] .ornament-inner{background:linear-gradient(145deg,#569ee0,#203c83);color:#f5ffff}
+@media (max-width:520px){.decor-preview{height:272px}.visibility-choice{font-size:13px}}
+
 </style>
 </head>
 
@@ -2236,6 +2269,66 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         <path d="M26 4v6M23 7h6"/>
       </g>
     </symbol>
+
+    <symbol id="o-envelope" viewBox="0 0 36 36">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 3v5"/>
+        <rect x="4" y="10" width="28" height="19" rx="2.5" fill="#f3e2c2"/>
+        <path d="m5 12 13 9 13-9M5 27l9-8M31 27l-9-8"/>
+        <circle cx="18" cy="21" r="3" fill="#dc3556"/>
+      </g>
+    </symbol>
+    <symbol id="o-gingerbread" viewBox="0 0 36 36">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="10" r="6" fill="#b06a35"/>
+        <path d="M18 16v7M8 19l10 2 10-2M18 23l-6 9M18 23l6 9" stroke="#b06a35" stroke-width="5"/>
+        <path d="M15.5 9h.01M20.5 9h.01M15 12c2 1.5 4 1.5 6 0M18 19h.01" stroke="#fff3d6"/>
+      </g>
+    </symbol>
+    <symbol id="o-candy" viewBox="0 0 36 36">
+      <g fill="none" stroke-linecap="round">
+        <path d="M23 33V15a6.5 6.5 0 1 0-13 0" stroke="#f6f7ff" stroke-width="6.5"/>
+        <path d="M23 33V15a6.5 6.5 0 1 0-13 0" stroke="#dc3556" stroke-width="6.5" stroke-dasharray="4.5 5.5"/>
+        <path d="M23 33V15a6.5 6.5 0 1 0-13 0" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+      </g>
+    </symbol>
+    <symbol id="o-stocking" viewBox="0 0 36 36">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 8h12v10l7 6.5A5.5 5.5 0 0 1 24 33l-12-8.5Z" fill="#dc3556"/>
+        <rect x="10" y="4" width="16" height="6" rx="2" fill="#f6f7ff"/>
+        <path d="M12 18c4 2 8 2 12 0M17 27c2 2 5 2 7 0"/>
+      </g>
+    </symbol>
+    <symbol id="o-pinecone" viewBox="0 0 36 36">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 3v4"/>
+        <path d="M18 7c6 3 8 8 7 14-1 6-4 10-7 12-3-2-6-6-7-12-1-6 1-11 7-14Z" fill="#8a5a33"/>
+        <path d="M12 14c4 2 8 2 12 0M11.5 20c4.5 2.5 8.5 2.5 13 0M14 27c3 1.5 5 1.5 8 0M18 9v22" opacity=".8"/>
+      </g>
+    </symbol>
+    <symbol id="o-cocoa" viewBox="0 0 36 36">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 4c-2 3 2 4 0 7M21 4c-2 3 2 4 0 7" opacity=".8"/>
+        <path d="M7 14h20l-2 17H9Z" fill="#a33b32"/>
+        <path d="M27 17h2.5a5 5 0 0 1 0 10H26"/>
+        <circle cx="14" cy="14" r="3" fill="#fff3d6"/><circle cx="21" cy="14" r="3" fill="#fff3d6"/>
+        <path d="m17 20 1 2.2 2.4.3-1.7 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.7-1.7 2.4-.3Z" fill="#ffda91" stroke="none"/>
+      </g>
+    </symbol>
+    <symbol id="o-holly" viewBox="0 0 36 36">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 20C9 22 5 16 6 7c7-1 12 3 12 10M19 20c8 2 12-4 11-13-7-1-12 3-12 10" fill="#1d7a5f"/>
+        <circle cx="14" cy="24" r="4" fill="#dc3556"/><circle cx="22" cy="24" r="4" fill="#e84a5f"/><circle cx="18" cy="29" r="4" fill="#c92a42"/>
+      </g>
+    </symbol>
+    <symbol id="o-snowman" viewBox="0 0 36 36">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="25" r="8" fill="#eef6ff"/>
+        <circle cx="18" cy="13" r="5.5" fill="#f7fbff"/>
+        <path d="M12 8h12M14 8V3h8v5" fill="#203c5c"/>
+        <path d="M15 12h.01M21 12h.01M18 14l4 1.5-4 1M13 19h10M18 23h.01M18 27h.01" stroke="#203c5c"/>
+      </g>
+    </symbol>
   </defs>
 </svg>
 
@@ -2276,7 +2369,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       <svg class="icon" aria-hidden="true">
         <use href="#i-share" xlink:href="#i-share"/>
       </svg>
-      复制链接
+      分享链接
     </button>
     </nav>
   </header>
@@ -2428,6 +2521,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         </div>
 
         </details>
+        <button type="button" class="secondary share-created" id="shareCreatedLink">
+          <svg class="icon" aria-hidden="true"><use href="#i-share" xlink:href="#i-share"/></svg>
+          分享给朋友
+        </button>
         <button type="button" class="primary" id="goTreeButton">
           去我的树
           <svg class="icon" aria-hidden="true">
@@ -2521,6 +2618,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
             <span class="foot-separator"></span>
 
+            <button class="quiet-btn" type="button" id="decorButton" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-spark" xlink:href="#i-spark"/></svg>
+              装扮我的树
+            </button>
             <button class="quiet-btn" type="button" id="plantAnother">我也种一棵</button>
             <button class="quiet-btn" type="button" id="refreshButton">
               <svg class="icon" aria-hidden="true">
@@ -2575,7 +2676,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
             <span>02</span>
             <div>
               <h3>挂上你的祝福</h3>
-              <p>朋友打开链接，选择一枚挂饰，写下最多 4000 字的留言。封印期间，访客看不到昵称和正文。</p>
+              <p>朋友打开链接，选择一枚挂饰，写下最多 4000 字的留言，并选「只给树主看」或「公开挂在树上」。拆封前，大家都只看到挂饰。</p>
             </div>
           </div>
 
@@ -2583,13 +2684,13 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
             <span>03</span>
             <div>
               <h3>等冬夜拆封</h3>
-              <p>到达约定时间，所有持有链接的人都可以阅读祝福。树主可以提前预览、删除留言或调整时间。</p>
+              <p>每封信按写下时约定的时间拆封：私密信拆封后也只有树主能读，公开信拆封后持有链接的人都能读。树主改时间只影响新信。</p>
             </div>
           </div>
         </div>
 
         <p class="privacy-note">
-          所有解锁时间均使用北京时间（Asia/Shanghai）。请勿在留言中填写不希望被公开的个人信息。
+          所有拆封时间均使用北京时间（Asia/Shanghai）。选「公开挂在树上」时，昵称留空就是匿名；请勿填写不希望被公开的个人信息。
         </p>
       </section>
 
@@ -2630,10 +2731,18 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
             <span class="validation" id="nicknameValidation" hidden></span>
           </div>
 
-          <label class="check-label">
-            <input type="checkbox" id="sealedContent">
-            内容保密（解锁前树主也看不到正文，解锁后可见）
-          </label>
+          <div class="field">
+            <div class="field-head"><span>谁能读这封信？</span></div>
+            <div class="visibility-choices" id="visibilityChoices" role="radiogroup" aria-label="谁能读这封信">
+              <button type="button" class="visibility-choice" data-visibility="private" role="radio" aria-checked="true">
+                只给树主看<small>拆封后也只有树主能读</small>
+              </button>
+              <button type="button" class="visibility-choice" data-visibility="public" role="radio" aria-checked="false">
+                公开挂在树上<small>拆封后持链接的人都能读</small>
+              </button>
+            </div>
+            <p class="visibility-hint" id="visibilityHint" aria-live="polite"></p>
+          </div>
 
           <div class="field">
             <div class="field-head">
@@ -2756,7 +2865,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       <!-- 树主管理 -->
       <section class="modal-section" id="manageModal" hidden>
         <h2 class="modal-heading">树主管理</h2>
-        <p class="modal-sub">仅树主可见 · 可提前阅读所有已挂上的祝福</p>
+        <p class="modal-sub">仅树主可见 · 未到拆封时间的信，树主也读不到正文</p>
 
         <form class="manage-block" id="manageTimeForm" novalidate>
           <div class="field-head">
@@ -2782,10 +2891,15 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
             </button>
           </div>
 
+          <p class="field-note" style="margin-top:9px">改时间只影响之后新挂的信，已挂的信按原定时间拆封。</p>
           <span class="validation" id="manageDateValidation" hidden></span>
           <div class="error-box" id="manageTimeError" role="alert" hidden></div>
         </form>
 
+        <button type="button" class="secondary decor-entry" id="decorManageButton">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark" xlink:href="#i-spark"/></svg>
+          装扮我的树
+        </button>
         <div class="list-title">
           <h3>全部留言 <small id="ownerCount"></small></h3>
           <button type="button" class="quiet-btn" id="reloadOwnerButton">
@@ -2804,6 +2918,48 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         <button type="button" class="secondary exit-management" id="exitManagement">
           完成
         </button>
+      </section>
+
+      <!-- 装扮我的树 -->
+      <section class="modal-section" id="decorModal" hidden>
+        <h2 class="modal-heading">装扮我的树</h2>
+        <p class="modal-sub">点选即预览，满意后保存。换装不影响已挂的信。</p>
+        <div class="art-host decor-preview" id="decorPreview" aria-label="装扮预览"></div>
+        <div class="decor-group">
+          <div class="field-head"><span>树型</span></div>
+          <div class="decor-choices" data-decor-group="tree" role="radiogroup" aria-label="树型">
+            <button type="button" class="decor-choice" data-value="fir" role="radio" aria-checked="true">经典冷杉</button>
+            <button type="button" class="decor-choice" data-value="pine" role="radio" aria-checked="false">圆润矮松</button>
+            <button type="button" class="decor-choice" data-value="silver" role="radio" aria-checked="false">覆雪银松</button>
+          </div>
+        </div>
+        <div class="decor-group">
+          <div class="field-head"><span>树顶</span></div>
+          <div class="decor-choices" data-decor-group="topper" role="radiogroup" aria-label="树顶">
+            <button type="button" class="decor-choice" data-value="star" role="radio" aria-checked="true">星星</button>
+            <button type="button" class="decor-choice" data-value="bow" role="radio" aria-checked="false">蝴蝶结</button>
+            <button type="button" class="decor-choice" data-value="snowflake" role="radio" aria-checked="false">雪晶</button>
+          </div>
+        </div>
+        <div class="decor-group">
+          <div class="field-head"><span>灯串</span></div>
+          <div class="decor-choices" data-decor-group="lights" role="radiogroup" aria-label="灯串">
+            <button type="button" class="decor-choice" data-value="gold" role="radio" aria-checked="true">暖金</button>
+            <button type="button" class="decor-choice" data-value="color" role="radio" aria-checked="false">彩灯</button>
+            <button type="button" class="decor-choice" data-value="off" role="radio" aria-checked="false">关闭</button>
+          </div>
+        </div>
+        <div class="decor-group">
+          <div class="field-head"><span>背景</span></div>
+          <div class="decor-choices" data-decor-group="bg" role="radiogroup" aria-label="背景">
+            <button type="button" class="decor-choice" data-value="snow" role="radio" aria-checked="true">飘雪庭院</button>
+            <button type="button" class="decor-choice" data-value="hearth" role="radio" aria-checked="false">壁炉窗边</button>
+            <button type="button" class="decor-choice" data-value="aurora" role="radio" aria-checked="false">极光夜空</button>
+          </div>
+        </div>
+        <div class="error-box" id="decorError" role="alert" hidden></div>
+        <button type="button" class="primary" id="saveDecorButton"><span>保存装扮</span></button>
+        <button type="button" class="secondary exit-management" id="decorCancel">取消</button>
       </section>
 
       <!-- 复制降级 -->
@@ -2859,8 +3015,33 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     ["snowflake", "雪晶"],
     ["heart", "心愿"],
     ["gift", "礼物"],
-    ["diamond", "水晶"]
+    ["diamond", "水晶"],
+    ["envelope", "小信封"],
+    ["gingerbread", "姜饼人"],
+    ["candy", "拐杖糖"],
+    ["stocking", "圣诞袜"],
+    ["pinecone", "松果"],
+    ["cocoa", "热可可"],
+    ["holly", "冬青"],
+    ["snowman", "小雪人"]
   ];
+
+  const DECOR_OPTIONS = {
+    tree: ["fir", "pine", "silver"],
+    topper: ["star", "bow", "snowflake"],
+    lights: ["gold", "color", "off"],
+    bg: ["snow", "hearth", "aurora"]
+  };
+  const DEFAULT_DECOR = { tree: "fir", topper: "star", lights: "gold", bg: "snow" };
+
+  function normalizeDecor(value) {
+    const decor = {};
+    for (const key of Object.keys(DECOR_OPTIONS)) {
+      decor[key] = value && DECOR_OPTIONS[key].includes(value[key])
+        ? value[key] : DEFAULT_DECOR[key];
+    }
+    return decor;
+  }
 
   const iconNames = new Map(ICONS);
   const DEFAULT_ICON = "bauble";
@@ -2871,6 +3052,11 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   let routeVersion = 0;
   let createdTree = null;
   let selectedIcon = DEFAULT_ICON;
+  let selectedVisibility = "private";
+  let currentDecor = { ...DEFAULT_DECOR };
+  let decorDraft = null;
+  let decorReturnManage = false;
+  let decorSaved = false;
   let modalName = "";
   let modalLocked = false;
   let closeTimer = 0;
@@ -3295,7 +3481,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       icon: typeof message.icon === "string"
         ? message.icon
         : DEFAULT_ICON,
-      sealed: message.sealed === true,
+      visibility: message.visibility === "private" ? "private" : "public",
+      unlockAt: timestamp(message.unlockAt),
+      locked: message.locked === true || message.sealed === true,
+      sealed: message.locked === true || message.sealed === true,
       createdAt: message.createdAt
     }));
   }
@@ -3324,20 +3513,23 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         : "",
       unlockAt: timestamp(data.unlockAt),
       unlocked: data.unlocked,
+      decor: normalizeDecor(data.decor),
       messageCount: data.messageCount,
       ornaments: data.ornaments.map(ornament => ({
         id: String(ornament.id),
         icon: typeof ornament.icon === "string"
           ? ornament.icon
           : DEFAULT_ICON,
+        visibility: ornament.visibility === "private" ? "private" : "public",
+        unlockAt: timestamp(ornament.unlockAt),
         createdAt: ornament.createdAt
       }))
     };
 
-    // 封印期绝不读取或保留公开接口中的留言正文。
-    if (tree.unlocked) {
-      tree.messages = validateMessages(data.messages);
-    }
+    // 服务端只下发已拆封的公开信；私密信与未拆封信不在此列。
+    tree.messages = validateMessages(
+      Array.isArray(data.messages) ? data.messages : []
+    );
 
     return tree;
   }
@@ -3440,15 +3632,27 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     selectText($("manualCopyValue"));
   });
 
+  async function shareLink(url, title) {
+    // 优先调起手机分享面板；微信内置浏览器等不支持时回退复制链接。
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: title || "缄树", text: "把祝福挂上这棵树", url });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    copyText(url, "分享链接");
+  }
+
   $("shareButton").addEventListener("click", () => {
     if (!session) return;
+    const url = new URL("/t/" + safeSegment(session.id), location.origin);
+    shareLink(url.href, session.data ? session.data.title + " · 缄树" : "缄树");
+  });
 
-    const url = new URL(
-      "/t/" + safeSegment(session.id),
-      location.origin
-    );
-
-    copyText(url.href, "分享链接");
+  $("shareCreatedLink").addEventListener("click", () => {
+    shareLink($("createdLink").value, "缄树");
   });
 
   /* =========================================================
@@ -3477,6 +3681,14 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   function setModalLock(locked) {
     modalLocked = locked;
     $("modalClose").disabled = locked;
+
+    if (modalName === "decor") {
+      $("saveDecorButton").disabled = locked;
+      $("decorCancel").disabled = locked;
+      $("decorModal").querySelectorAll(".decor-choice").forEach(button => {
+        button.disabled = locked;
+      });
+    }
 
     if (modalName === "manage") {
       $("exitManagement").disabled = locked;
@@ -3536,6 +3748,19 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     if (name === "sealed" || name === "read") {
       activeLetter = null;
     }
+
+    if (name === "decor") {
+      // 未保存就离开：预览还原为已保存的装扮，树移回原位。
+      if (!decorSaved) {
+        applyDecor(session && session.data ? session.data.decor : DEFAULT_DECOR);
+      }
+      decorDraft = null;
+      decorSaved = false;
+      clearError($("decorError"));
+      if (session && session.data) $("treeStage").appendChild($("treeArt"));
+      else $("homeArt").appendChild($("treeArt"));
+      fitArt();
+    }
   }
 
   function openModal(name, preserveOwner = false) {
@@ -3564,7 +3789,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
     modalPanel.classList.toggle(
       "wide",
-      name === "manage" || name === "all" || name === "read"
+      name === "manage" || name === "all" || name === "read" || name === "decor"
     );
 
     const heading = section.querySelector(".modal-heading");
@@ -3765,8 +3990,109 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     ctx.restore();
   }
 
+
+  // 装扮背景：极光夜空 / 壁炉窗边，与飘雪庭院同一冬夜色调。
+  function paintDecorBackground(c, w, h, bg, rand, disk) {
+    const phone = w <= 820;
+    if (bg === "aurora") {
+      const sky = c.createLinearGradient(0, 0, 0, h);
+      ["#04101f", "#0a2138", "#173a52", "#5d7f9e"].forEach((col, i) => sky.addColorStop(i / 3, col));
+      c.fillStyle = sky; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < w * h / 2600; i++) {
+        disk(rand() * w, rand() * h * .75, rand() * 1.1 + .2,
+          "rgba(227,246,255," + (rand() * .6 + .25) + ")");
+      }
+      // 极光缎带：柔和的青绿到雾紫，克制不花哨。
+      const bands = [
+        ["rgba(84,224,196,.34)", .16, 46], ["rgba(96,196,232,.26)", .24, 62],
+        ["rgba(150,140,220,.18)", .33, 80]
+      ];
+      c.lineCap = "round";
+      for (const [color, base, width] of bands) {
+        c.beginPath();
+        c.moveTo(-w * .1, h * (base + .1));
+        c.bezierCurveTo(w * .3, h * (base - .12), w * .62, h * (base + .16), w * 1.1, h * (base - .06));
+        c.strokeStyle = color; c.lineWidth = width * (phone ? .6 : 1);
+        c.shadowColor = color; c.shadowBlur = 42; c.stroke(); c.shadowBlur = 0;
+      }
+      ellipseGlow(c, w * .5, h * .55, w * .55, h * .6, "54,160,170", .18);
+      // 雪丘与远松
+      for (let layer = 0; layer < 3; layer++) {
+        const base = (phone ? .62 : .8) + layer * .07;
+        const ground = x => h * (base + .03 * Math.sin(x / w * 6 + layer * 2));
+        c.fillStyle = ["#2c4d6e", "#1a3857", "#0e2745"][layer];
+        for (let x = -8; x < w + 8; x += 14 + rand() * 26) {
+          if (x > w * .3 && x < w * .7 && layer > 0) continue;
+          const size = (16 + rand() * 34) * (phone ? .6 : 1);
+          c.beginPath();
+          c.moveTo(x, ground(x) - size);
+          c.lineTo(x + size * .24, ground(x) + 6);
+          c.lineTo(x - size * .24, ground(x) + 6);
+          c.closePath(); c.fill();
+        }
+        c.beginPath(); c.moveTo(-5, h);
+        for (let x = -5; x <= w + 6; x += 5) c.lineTo(x, ground(x));
+        c.lineTo(w + 5, h); c.closePath();
+        const grad = c.createLinearGradient(0, h * base, 0, h);
+        grad.addColorStop(0, ["#6d90b6", "#4c6f99", "#33547c"][layer]);
+        grad.addColorStop(1, "#081d42");
+        c.fillStyle = grad; c.fill();
+      }
+      return;
+    }
+    // 壁炉窗边：暖木墙面 + 拱形窗外的冬夜，壁炉光晕在下方两侧。
+    const wall = c.createLinearGradient(0, 0, 0, h);
+    ["#1c1410", "#2a1c14", "#1a120d"].forEach((col, i) => wall.addColorStop(i / 2, col));
+    c.fillStyle = wall; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "rgba(120,84,52,.35)"; c.lineWidth = 2;
+    for (let x = 0; x < w; x += Math.max(72, w / 12)) {
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
+    }
+    const winW = Math.min(w * .72, 620), winH = h * .74;
+    const winX = (w - winW) / 2, winY = h * .05;
+    const arch = new Path2D();
+    arch.moveTo(winX, winY + winH);
+    arch.lineTo(winX, winY + winW / 2);
+    arch.arc(w / 2, winY + winW / 2, winW / 2, Math.PI, 0);
+    arch.lineTo(winX + winW, winY + winH);
+    arch.closePath();
+    const night = c.createLinearGradient(0, winY, 0, winY + winH);
+    ["#081a33", "#16365c", "#4c6f99"].forEach((col, i) => night.addColorStop(i / 2, col));
+    c.fillStyle = night; c.fill(arch);
+    c.save(); c.clip(arch);
+    for (let i = 0; i < 130; i++) {
+      disk(winX + rand() * winW, winY + rand() * winH * .7, rand() * 1.2 + .2,
+        "rgba(227,246,255," + (rand() * .6 + .3) + ")");
+    }
+    ellipseGlow(c, w * .68, winY + winH * .2, 90, 90, "255,218,158", .3);
+    disk(w * .68, winY + winH * .2, phone ? 13 : 20, "#ffeac0");
+    c.fillStyle = "#102a49";
+    for (let x = winX - 10; x < winX + winW + 10; x += 16 + rand() * 30) {
+      const size = 30 + rand() * 70;
+      const base = winY + winH * .96;
+      c.beginPath();
+      c.moveTo(x, base - size); c.lineTo(x + size * .26, base); c.lineTo(x - size * .26, base);
+      c.closePath(); c.fill();
+    }
+    c.fillStyle = "#8fb0d2";
+    c.beginPath(); c.ellipse(w / 2, winY + winH + 8, winW * .62, winH * .12, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+    c.strokeStyle = "#5a3d24"; c.lineWidth = 10; c.stroke(arch);
+    c.strokeStyle = "rgba(160,110,64,.8)"; c.lineWidth = 2.5; c.stroke(arch);
+    c.beginPath();
+    c.moveTo(w / 2, winY + 4); c.lineTo(w / 2, winY + winH);
+    c.moveTo(winX + 4, winY + winH * .52); c.lineTo(winX + winW - 4, winY + winH * .52);
+    c.strokeStyle = "rgba(90,61,36,.85)"; c.lineWidth = 5; c.stroke();
+    // 窗台与壁炉暖光
+    c.fillStyle = "#3d2817";
+    c.fillRect(winX - 16, winY + winH, winW + 32, 12);
+    ellipseGlow(c, w * .08, h * 1.02, w * .34, h * .4, "255,150,60", .34);
+    ellipseGlow(c, w * .92, h * 1.02, w * .34, h * .4, "255,150,60", .34);
+    ellipseGlow(c, w * .5, h * .62, w * .5, h * .55, "255,190,110", .1);
+  }
+
   // Snowy village. Static layers are rasterized only at startup and on resize.
-  function paintLandscape() {
+  function paintLandscape(bg = currentDecor.bg) {
     const w = innerWidth, h = innerHeight;
     const c = canvasContext($("landscape"), w, h, Math.min(devicePixelRatio || 1, 1.65));
     if (!c) return;
@@ -3780,6 +4106,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     const disk = (x,y,r,color) => {
       c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=color; c.fill();
     };
+    if (bg === "aurora" || bg === "hearth") {
+      paintDecorBackground(c, w, h, bg, rand, disk);
+      return;
+    }
     for(let i=0;i<w*h/2700;i++) {
       const x=rand()*w,y=rand()*h*.82,r=rand();
       disk(x,y,r*1.1,"rgba(227,246,255,"+(rand()*.65+.22)+")");
@@ -3850,7 +4180,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     c.fillStyle=fade; c.fillRect(0,0,w,h);
   }
 
-  function paintTree() {
+  function paintTree(decor = currentDecor) {
     const c=canvasContext($("treeCanvas"),500,520,lowPower?1.65:2.7);
     if(!c) return;
     const rand=randomSeed(2412);
@@ -3864,7 +4194,13 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       c.beginPath(); c.ellipse(x,y,rx,ry,0,0,tau); c.fillStyle=col; c.fill();
     };
     c.lineCap="round"; c.lineJoin="round";
-    ellipseGlow(c,250,290,235,235,"55,211,205",.16);
+    const shape = {
+      fir:    { w0:48, wStep:27.7, b0:132, bStep:62, d0:80, dStep:17 },
+      pine:   { w0:64, wStep:23.5, b0:152, bStep:53, d0:70, dStep:13 },
+      silver: { w0:44, wStep:26,   b0:128, bStep:63, d0:84, dStep:17 }
+    }[decor.tree];
+    const silver = decor.tree === "silver";
+    ellipseGlow(c,250,290,235,235, silver ? "140,190,220" : "55,211,205",.16);
     ellipseGlow(c,250,465,245,50,"175,224,255",.55);
     oval(250,466,187,19,"#a8ccec");
     oval(239,462,178,15,"#e0f4ff");
@@ -3873,10 +4209,11 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     c.fillStyle="#96533a"; c.fillRect(237,391,10,67);
     // Layered, curved boughs. Each scallop carries its own snow cap.
     for(let level=5;level>=0;level--){
-      const width=48+level*27.7, bottom=132+level*62, depth=80+level*17;
+      const width=shape.w0+level*shape.wStep, bottom=shape.b0+level*shape.bStep, depth=shape.d0+level*shape.dStep;
       c.save(); c.translate(250,bottom);
       const grad=c.createLinearGradient(0,-depth,0,13);
-      grad.addColorStop(0,"#092c42"); grad.addColorStop(.54,"#085454");grad.addColorStop(1,"#062e3d");
+      if (silver) { grad.addColorStop(0,"#1a3648"); grad.addColorStop(.54,"#2e5f6e"); grad.addColorStop(1,"#1b3c4c"); }
+      else { grad.addColorStop(0,"#092c42"); grad.addColorStop(.54,"#085454"); grad.addColorStop(1,"#062e3d"); }
       c.beginPath(); c.moveTo(0,-depth);
       c.quadraticCurveTo(width*.7,-49,width,-14);
       c.quadraticCurveTo(0,38,-width,-14);
@@ -3889,14 +4226,15 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         c.scale(dir*bw/25,1); c.rotate(-t*.56);
         const leaf="M-23 -11 Q-13 -27 0 -68 Q10 -32 27 -14 Q23 -13 19 -13 Q24 -6 29 -4 Q15 2 8 -2 Q6 4 1 8 Q-5 6 -10 0 Q-20 4 -28 -2 L-16 -13 Z";
         const g=c.createLinearGradient(-10,-55,8,8);
-        g.addColorStop(0,"#063449"); g.addColorStop(.67,i%2?"#127066":"#10645e");g.addColorStop(1,"#228578");
+        if (silver) { g.addColorStop(0,"#22465c"); g.addColorStop(.67,i%2?"#43828a":"#39757f"); g.addColorStop(1,"#7fb0b2"); }
+        else { g.addColorStop(0,"#063449"); g.addColorStop(.67,i%2?"#127066":"#10645e"); g.addColorStop(1,"#228578"); }
         path(leaf,"#052838",4);path(leaf,g);
         for(let j=0;j<18;j++) {
           const dx=rand()*38-19, dy=-rand()*22-10;
           c.strokeStyle=j%3?"#60c3a157":"#07374870";c.lineWidth=.7+rand()*1.2;
           c.beginPath();c.moveTo(dx*.55,dy-8); c.quadraticCurveTo(dx*.75,dy,dx,dy+rand()*5);c.stroke();
         }
-        if(i===n||rand()>.34){
+        if(silver||i===n||rand()>.34){
           const ice="M-28 -3 Q-23 -10 -17 -10 Q-13 -16 -5 -12 Q0 -17 7 -11 Q14 -12 18 -8 Q26 -9 29 -4 Q23 1 12 -1 Q9 3 5 2 Q-1 10 -8 1 Q-13 4 -17 0 Q-25 1 -28 -3Z";
           path(ice,"#96c3d6");c.translate(0,-3);path(ice,"#f1fbfa");
         }
@@ -3904,19 +4242,24 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       }
       c.restore();
     }
-    // Golden festoons and small glass lights.
+    // 灯串：暖金 / 彩灯 / 关闭。
     empty($("glints"));
-    for(let row=0;row<5;row++) {
-      const w=55+row*27;
-      const pos=t=>[250+w*t,133+row*62+22*(1-t*t)+t*(row%2?-12:12)];
+    const bulbPalette = decor.lights === "color"
+      ? [["#ff6b5e","255,107,94"],["#ffc04d","255,174,35"],["#4fd1c5","79,209,197"],
+         ["#6bb5e2","107,181,226"],["#f28bb4","242,139,180"]]
+      : [["#ffc04d","255,174,35"]];
+    for(let row=0;decor.lights!=="off"&&row<5;row++) {
+      const w=(decor.tree==="pine"?70:55)+row*(decor.tree==="pine"?22:27);
+      const pos=t=>[250+w*t,shape.b0+1+row*shape.bStep+22*(1-t*t)+t*(row%2?-12:12)];
       c.beginPath();
       for(let j=0;j<=60;j++) c.lineTo(...pos(j/30-1));
-      c.strokeStyle="#be8239"; c.lineWidth=2; c.stroke();
+      c.strokeStyle=decor.lights==="color"?"#7a6a4a":"#be8239"; c.lineWidth=2; c.stroke();
       const steps=8+row*4;
       for(let j=0;j<=steps;j++){
         const [x,y]=pos(j*2/steps-1);
-        ellipseGlow(c,x,y,13,13,"255,174,35",.82);
-        oval(x,y,3,3,"#ffc04d");oval(x,y-1,1.9,2.1,"#fffee0");
+        const bulb=bulbPalette[(j+row)%bulbPalette.length];
+        ellipseGlow(c,x,y,13,13,bulb[1],.82);
+        oval(x,y,3,3,bulb[0]);oval(x,y-1,1.9,2.1,"#fffee0");
         if(j%(lowPower?7:3)===0){
           const dot=el("i","glint gold");
           dot.style.cssText="left:"+x/5+"%;top:"+y/5.2+"%;animation-delay:-"+rand()*4+"s";
@@ -3963,19 +4306,48 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     parcel(345,468,56,54,"#ffbc4b","#c32135",.08);
     parcel(391,468,40,32,"#68b9b2","#fff3ce",.16);
     parcel(311,477,44,34,"#cf2340","#ffe7ad",-.08);
-    // Faceted tree topper.
-    ellipseGlow(c,250,44,64,44,"255,188,51",.55);
-    const point=i=>[250+Math.sin(i*tau/10)*(i%2?15:31),44-Math.cos(i*tau/10)*(i%2?15:31)];
-    for(let i=0;i<10;i++) {
-      c.beginPath(); c.moveTo(250,44); c.lineTo(...point(i)); c.lineTo(...point(i+1)); c.closePath();
-      c.fillStyle=i%2?"#fff4a0":"#ffb325"; c.strokeStyle=c.fillStyle;c.stroke(); c.fill();
+    // 树顶：星星 / 蝴蝶结 / 雪晶。
+    if (decor.topper === "bow") {
+      ellipseGlow(c,250,46,58,40,"255,150,130",.4);
+      bow(250,46,1.55,0);
+    } else if (decor.topper === "snowflake") {
+      ellipseGlow(c,250,44,60,44,"170,220,255",.5);
+      c.save(); c.translate(250,44);
+      c.strokeStyle="#dff2ff"; c.lineWidth=3.4; c.lineCap="round";
+      for(let i=0;i<6;i++){
+        c.save(); c.rotate(i*tau/6);
+        c.beginPath(); c.moveTo(0,0); c.lineTo(0,-30);
+        c.moveTo(0,-18); c.lineTo(-8,-26); c.moveTo(0,-18); c.lineTo(8,-26);
+        c.moveTo(0,-10); c.lineTo(-6,-16); c.moveTo(0,-10); c.lineTo(6,-16);
+        c.stroke(); c.restore();
+      }
+      oval(0,0,5,5,"#bfe6ff");
+      c.restore();
+    } else {
+      ellipseGlow(c,250,44,64,44,"255,188,51",.55);
+      const point=i=>[250+Math.sin(i*tau/10)*(i%2?15:31),44-Math.cos(i*tau/10)*(i%2?15:31)];
+      for(let i=0;i<10;i++) {
+        c.beginPath(); c.moveTo(250,44); c.lineTo(...point(i)); c.lineTo(...point(i+1)); c.closePath();
+        c.fillStyle=i%2?"#fff4a0":"#ffb325"; c.strokeStyle=c.fillStyle;c.stroke(); c.fill();
+      }
     }
-    const crown=el("i","glint gold crown");
+    const crown=el("i","glint crown" + (decor.topper==="snowflake" ? "" : " gold"));
     crown.style.cssText="left:50%;top:8.46%";$("glints").appendChild(crown);
   }
 
 
 
+
+  function applyDecor(decor) {
+    const next = normalizeDecor(decor);
+    if (JSON.stringify(next) === JSON.stringify(currentDecor)) { fitArt(); return; }
+    currentDecor = next;
+    try {
+      paintLandscape(currentDecor.bg);
+      paintTree(currentDecor);
+    } catch (_) {}
+    fitArt();
+  }
 
   function fitArt() {
     const art = $("treeArt");
@@ -4013,6 +4385,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
     resizeArt.observe($("homeArt"));
     resizeArt.observe($("treeStage"));
+    resizeArt.observe($("decorPreview"));
   }
 
   /* =========================================================
@@ -4502,6 +4875,38 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     chooseIcon(DEFAULT_ICON);
   }
 
+  function updateVisibilityHint() {
+    const current = session;
+    if (!current || !current.data) return;
+    const unlockAt = current.data.unlockAt;
+    const when = unlockAt > Date.now() + (current.clockOffset || 0)
+      ? formatDate(unlockAt, false) + " 后"
+      : "挂上后";
+    $("visibilityHint").textContent = selectedVisibility === "private"
+      ? when + "，仅树主可读。拆封前大家都只看到挂饰。"
+      : when + "，拿到链接的人都能读。昵称留空就是匿名。";
+    $("nickname").placeholder = selectedVisibility === "private"
+      ? "留下你的名字，只有树主能看到"
+      : "留下你的名字，或留空匿名公开";
+  }
+
+  function chooseVisibility(visibility) {
+    selectedVisibility = visibility === "public" ? "public" : "private";
+    $("visibilityChoices").querySelectorAll("button").forEach(button => {
+      button.setAttribute("aria-checked",
+        button.dataset.visibility === selectedVisibility ? "true" : "false");
+    });
+    updateVisibilityHint();
+  }
+
+  $("visibilityChoices").querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      if (modalLocked) return;
+      chooseVisibility(button.dataset.visibility);
+      clearError($("messageError"));
+    });
+  });
+
   function validateLetter(showEmpty = false) {
     const nicknameLength = setCount(
       $("nickname"),
@@ -4548,10 +4953,9 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   }
 
   function resetLetter() {
-    $("sealedContent").checked = false;
     $("nickname").disabled = false;
-    $("nickname").placeholder = "留下你的名字，或保持匿名";
     $("nickname").value = "";
+    chooseVisibility("private");
     $("messageContent").value = "";
 
     chooseIcon(DEFAULT_ICON);
@@ -4564,19 +4968,13 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   function updateWriteSubtitle(current) {
     if (!current || !current.data) return;
 
-    $("writeSubtitle").textContent = current.data.unlocked
-      ? "这棵树已经开启，挂上后所有持链接的人都能读到。"
-      : "这封信将在 " +
-        formatDate(current.data.unlockAt) +
-        " 向所有持链接的人公开；勾选内容保密的，树主也要等解锁才能读。";
+    $("writeSubtitle").textContent =
+      "选一枚挂饰，写下想说的话。拆封时间：" +
+      formatDate(current.data.unlockAt) + "（北京时间）。";
+    updateVisibilityHint();
   }
 
   $("nickname").addEventListener("input", () => {
-    clearError($("messageError"));
-    validateLetter();
-  });
-
-  $("sealedContent").addEventListener("change", () => {
     clearError($("messageError"));
     validateLetter();
   });
@@ -4598,8 +4996,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
   function setLetterDisabled(disabled) {
     $("nickname").disabled = disabled;
-    $("sealedContent").disabled = disabled;
     $("messageContent").disabled = disabled;
+    $("visibilityChoices").querySelectorAll("button").forEach(button => {
+      button.disabled = disabled;
+    });
 
     $("iconChoices").querySelectorAll("button").forEach(button => {
       button.disabled = disabled;
@@ -4630,7 +5030,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
     const body = {
       nickname: $("nickname").value.trim(),
-      sealed: $("sealedContent").checked,
+      visibility: selectedVisibility,
       content: $("messageContent").value,
       icon: selectedIcon
     };
@@ -4679,16 +5079,20 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         current.data.ornaments.push({
           id,
           icon: body.icon,
+          visibility: response.visibility || body.visibility,
+          unlockAt: timestamp(response.unlockAt) || current.data.unlockAt,
           createdAt
         });
 
         current.data.messageCount++;
       }
 
-      // 已开启时临时显示刚提交的真实正文，之后重新同步服务器。
-      // 封印期不在公开树数据内保留正文或昵称。
+      // 公开信且已到拆封时间时临时显示，之后重新同步服务器。
+      // 私密信与未拆封信不在公开树数据内保留正文或昵称。
+      const letterUnlockAt = timestamp(response.unlockAt) || current.data.unlockAt;
       if (
-        current.data.unlocked &&
+        body.visibility === "public" &&
+        letterUnlockAt <= Date.now() + (current.clockOffset || 0) &&
         !current.data.messages.some(message => message.id === id)
       ) {
         current.data.messages.push({
@@ -4696,7 +5100,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
           nickname: body.nickname,
           content: body.content,
           icon: body.icon,
-          sealed: body.sealed,
+          visibility: "public",
+          unlockAt: letterUnlockAt,
+          locked: false,
+          sealed: false,
           createdAt
         });
       }
@@ -4776,7 +5183,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     $("pageLabel").textContent = (current.page + 1) + " / " + pages;
     $("prev").disabled = current.page === 0;
     $("next").disabled = current.page === pages - 1;
-    const opened = current.data.unlocked;
+    const openedIds = new Set(current.data.messages.map(m => m.id));
 
     list.forEach((ornament, index) => {
       const [x,y] = slots[index];
@@ -4788,7 +5195,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       const cool = [
         "snowflake",
         "moon",
-        "diamond"
+        "diamond",
+        "snowman"
       ].includes(icon);
 
       const arriving = arrivingId === ornament.id;
@@ -4824,7 +5232,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         iconNames.get(icon) +
         "，第 " + (index + offset + 1) +
         " 份祝福，" +
-        (opened ? "点击阅读" : "封印中")
+        (openedIds.has(ornament.id) ? "点击阅读" : "封印中")
       );
 
       const inner = el("span", "ornament-inner");
@@ -4847,7 +5255,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
     replace($("ornaments"), fragment);
 
-    $("treeArt").classList.toggle("is-open", opened);
+    $("treeArt").classList.toggle("is-open", current.data.unlocked);
 
     $("treeStage").setAttribute(
       "aria-label",
@@ -4858,40 +5266,36 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   }
 
   function openOrnament(id) {
+    if (modalName === "decor") return;
     const current = session;
 
     if (!current || !current.data) return;
 
     const data = current.data;
 
-    if (!data.unlocked) {
-      const date = partsAt(data.unlockAt);
-
-      $("sealedHeading").textContent =
-        "封印中 · " +
-        date.month + " 月 " +
-        date.date + " 日开启";
-
-      $("sealedTime").textContent =
-        formatDate(data.unlockAt) + "（北京时间）";
-
-      openModal("sealed");
-
-      activeLetter = id;
-      return;
-    }
-
     const message = data.messages.find(
       item => item.id === id
     );
 
     if (!message) {
-      showError(
-        $("treeError"),
-        "未能找到这份祝福，请重新加载这棵树。",
-        () => loadTree(current)
-      );
+      const ornament = data.ornaments.find(item => item.id === id);
+      const letterUnlockAt = ornament && Number.isFinite(ornament.unlockAt)
+        ? ornament.unlockAt : data.unlockAt;
+      const due = letterUnlockAt <= Date.now() + (current.clockOffset || 0);
 
+      if (ornament && ornament.visibility === "private" && due) {
+        $("sealedHeading").textContent = "只给树主的信";
+        $("sealedTime").textContent = "这封信拆封后也只有树主能读。";
+      } else {
+        const date = partsAt(letterUnlockAt);
+        $("sealedHeading").textContent =
+          "封印中 · " + date.month + " 月 " + date.date + " 日开启";
+        $("sealedTime").textContent =
+          formatDate(letterUnlockAt) + "（北京时间）";
+      }
+
+      openModal("sealed");
+      activeLetter = id;
       return;
     }
 
@@ -4919,7 +5323,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     if (
       !current ||
       !current.data ||
-      !current.data.unlocked
+      !current.data.messages.length
     ) {
       return;
     }
@@ -4963,13 +5367,25 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   }
 
   function tick(current) {
+    if (current !== session || !current.data) return;
+
+    // 逐封拆封：有信到点而页面数据还没同步时，重新拉取。
+    const serverNow = Date.now() + (current.clockOffset || 0);
+    const dueLetter = current.data.ornaments.some(ornament =>
+      Number.isFinite(ornament.unlockAt) &&
+      ornament.unlockAt <= serverNow &&
+      ornament.unlockAt > (current.dataLoadedServerTime || 0)
+    );
     if (
-      current !== session ||
-      !current.data ||
-      current.data.unlocked
+      dueLetter && !current.fetching &&
+      Date.now() >= current.nextUnlockAttempt &&
+      navigator.onLine !== false
     ) {
-      return;
+      current.nextUnlockAttempt = Date.now() + 5000;
+      loadTree(current, { unlock: true });
     }
+
+    if (current.data.unlocked) return;
 
     const now = Date.now();
 
@@ -5030,15 +5446,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     if (modalName === "sealed") {
       const id = activeLetter;
 
-      const found = current.data.messages.some(
-        message => message.id === id
-      );
-
-      if (found) {
-        openOrnament(id);
-      } else {
-        closeModal();
-      }
+      if (id) openOrnament(id);
+      else closeModal();
     }
   }
 
@@ -5059,7 +5468,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
     $("openedTag").hidden = !data.unlocked;
     $("countdown").hidden = data.unlocked;
-    $("allMessagesButton").hidden = !data.unlocked;
+    $("allMessagesButton").hidden = !data.messages.length;
+    if (modalName !== "decor") applyDecor(data.decor);
 
     $("timerCaption").textContent = data.unlocked
       ? "点击树上的挂饰，读一封来信"
@@ -5083,28 +5493,13 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       updateWriteSubtitle(current);
     }
 
-    if (
-      !data.unlocked &&
-      (modalName === "all" || modalName === "read")
-    ) {
+    if (modalName === "all" && !data.messages.length) {
       closeModal(true, true);
-    } else if (
-      modalName === "sealed" &&
-      !data.unlocked
-    ) {
-      const date = partsAt(data.unlockAt);
-
-      $("sealedHeading").textContent =
-        "封印中 · " +
-        date.month + " 月 " +
-        date.date + " 日开启";
-
-      $("sealedTime").textContent =
-        formatDate(data.unlockAt) + "（北京时间）";
-    } else if (
-      modalName === "all" &&
-      data.unlocked
-    ) {
+    } else if (modalName === "sealed" && activeLetter) {
+      // 数据同步后刷新封印提示（可能已拆封或确认为私密信）。
+      const opened = data.messages.some(m => m.id === activeLetter);
+      if (opened) openOrnament(activeLetter);
+    } else if (modalName === "all") {
       $("allSubtitle").textContent =
         "共 " +
         data.messages.length +
@@ -5117,7 +5512,6 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       );
     } else if (
       modalName === "read" &&
-      data.unlocked &&
       !data.messages.some(message => message.id === activeLetter)
     ) {
       closeModal();
@@ -5169,6 +5563,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       );
 
       current.data = data;
+      current.dataLoadedServerTime = response.serverTime || Date.now();
       current.lastLoaded = Date.now();
       current.failed = false;
       current.fetching = false;
@@ -5185,6 +5580,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         ? data.ornaments[data.ornaments.length - 1].id : null;
       if (!options.background || newLetter || previous.unlocked !== data.unlocked ||
           previous.unlockAt !== data.unlockAt || previous.messageCount !== data.messageCount ||
+          JSON.stringify(previous.decor) !== JSON.stringify(data.decor) ||
           previous.ornaments.some((item,i) => item.id !== data.ornaments[i].id)) {
         renderTree(current, newLetter);
       }
@@ -5331,6 +5727,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     if (session !== current) return;
     $("ownerLabel").textContent = owner ? "管理我的树" : "找回树主身份";
     $("plantAnother").hidden = owner;
+    $("decorButton").hidden = !owner;
   }
 
   // Verify the browser actually accepted the cookie before discarding a legacy key.
@@ -5597,6 +5994,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       current.key = key;
       current.authorized = true;
       current.ownerMessages = messages;
+      if (current.data && result.decor) current.data.decor = normalizeDecor(result.decor);
       $("ownerKeyInput").value = "";
       $("manageUnlockAt").value = dateInputValue(result.unlockAt);
       clearError($("manageError"));
@@ -5657,13 +6055,21 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
       meta.appendChild(ornament);
 
+      const locked = message.locked && !message.content;
       meta.appendChild(
         el(
           "span",
           "letter-name",
-          message.nickname.trim() || "匿名来信"
+          locked ? "封印中的来信" : (message.nickname.trim() || "匿名来信")
         )
       );
+
+      if (owner) {
+        meta.appendChild(el(
+          "span", "letter-tag",
+          message.visibility === "private" ? "只给树主" : "公开"
+        ));
+      }
 
       meta.appendChild(
         el(
@@ -5679,8 +6085,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
       summary.appendChild(meta);
 
-      // 保密且未解锁：服务端未下发正文，显示占位文案。
-      const sealedHidden = message.sealed && !message.content;
+      // 未到拆封时间：服务端未下发昵称/正文，显示占位文案。
+      const sealedHidden = locked;
       const plain = message.content.replace(/\s+/g, " ").trim();
       const chars = Array.from(plain);
 
@@ -5689,7 +6095,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
           "p",
           "letter-excerpt",
           sealedHidden
-            ? "内容保密，解锁后可见"
+            ? "封印中 · " + formatDate(message.unlockAt, false) + " 后可读"
             : chars.slice(0, 64).join("") +
               (chars.length > 64 ? "…" : "")
         )
@@ -5704,7 +6110,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       details.addEventListener("toggle", () => {
         full.textContent = details.open
           ? sealedHidden
-            ? "内容保密，解锁后可见"
+            ? "这封信还在封印中，" + formatDate(message.unlockAt) + "（北京时间）后可读。"
             : message.content
           : "";
       });
@@ -5924,11 +6330,9 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         );
       }
 
-      if (current.data.unlocked) {
-        current.data.messages = current.data.messages.filter(
-          message => message.id !== id
-        );
-      }
+      current.data.messages = current.data.messages.filter(
+        message => message.id !== id
+      );
 
       renderOwnerMessages(current);
       renderTree(current);
@@ -6017,32 +6421,13 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       current.fetching = false;
       current.failed = false;
       current.data.unlockAt = unlockAt;
+      current.data.unlocked = unlockAt <= Date.now() + (current.clockOffset || 0);
       current.nextUnlockAttempt = Date.now() + 5000;
 
-      // 若改为未来的时间，立即清理已公开的正文视图；
-      // 最终封印状态仍以重新请求的服务器响应为准。
-      if (unlockAt > Date.now() + current.clockOffset) {
-        current.data.unlocked = false;
-
-        delete current.data.messages;
-
-        $("treeArt").classList.remove(
-          "opening",
-          "is-open"
-        );
-
-        empty($("publicMessageList"));
-
-        $("readContent").textContent = "";
-        $("readNickname").textContent = "";
-        $("readTime").textContent = "";
-
-        empty($("readIcon"));
-      }
-
+      // 已挂的信按各自锁定的拆封时间，不受这次修改影响。
       renderTree(current);
 
-      toast("解锁时间已保存");
+      toast("解锁时间已保存，只影响新信");
 
       const synced = await loadTree(current);
 
@@ -6093,6 +6478,101 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     closeModal();
   });
 
+
+  /* =========================================================
+     装扮我的树：点选预览，保存后访客可见
+     ========================================================= */
+
+  function renderDecorChoices() {
+    $("decorModal").querySelectorAll("[data-decor-group]").forEach(group => {
+      const key = group.dataset.decorGroup;
+      group.querySelectorAll("button").forEach(button => {
+        button.setAttribute("aria-checked",
+          decorDraft && button.dataset.value === decorDraft[key] ? "true" : "false");
+      });
+    });
+  }
+
+  function openDecor(fromManage) {
+    const current = session;
+    if (!current || !current.data || modalLocked) return;
+    decorReturnManage = Boolean(fromManage);
+    decorSaved = false;
+    decorDraft = normalizeDecor(current.data.decor);
+    clearError($("decorError"));
+    renderDecorChoices();
+    openModal("decor", true);
+    $("decorPreview").appendChild($("treeArt"));
+    applyDecor(decorDraft);
+    requestAnimationFrame(fitArt);
+  }
+
+  $("decorModal").querySelectorAll("[data-decor-group]").forEach(group => {
+    group.querySelectorAll("button").forEach(button => {
+      button.addEventListener("click", () => {
+        if (modalLocked || !decorDraft) return;
+        decorDraft[group.dataset.decorGroup] = button.dataset.value;
+        renderDecorChoices();
+        applyDecor(decorDraft);
+        clearError($("decorError"));
+      });
+    });
+  });
+
+  $("decorButton").addEventListener("click", () => openDecor(false));
+  $("decorManageButton").addEventListener("click", () => openDecor(true));
+
+  $("decorCancel").addEventListener("click", () => {
+    if (modalLocked) return;
+    const backToManage = decorReturnManage;
+    cleanModal("decor");
+    if (backToManage && session && session.authorized) {
+      openModal("manage", true);
+      renderOwnerMessages(session);
+    } else {
+      closeModal();
+    }
+  });
+
+  $("saveDecorButton").addEventListener("click", async () => {
+    const current = session;
+    if (!current || !current.data || !decorDraft || modalLocked) return;
+    setModalLock(true);
+    busyButton($("saveDecorButton"), true, "保存中");
+    clearError($("decorError"));
+    try {
+      const result = await api(current.path + "/owner", {
+        method: "PATCH",
+        key: current.key || undefined,
+        body: { decor: decorDraft }
+      });
+      if (session !== current) return;
+      current.data.decor = normalizeDecor(result.decor || decorDraft);
+      decorSaved = true;
+      const backToManage = decorReturnManage;
+      closeModal();
+      renderTree(current);
+      toast("装扮已保存，朋友打开链接就能看到");
+      if (backToManage && current.authorized) {
+        openModal("manage", true);
+        renderOwnerMessages(current);
+      }
+    } catch (err) {
+      if (session !== current) return;
+      if (err.status === 401) {
+        cleanModal("decor");
+        ownerUnauthorized(current);
+      } else {
+        showError($("decorError"), err.message);
+      }
+    } finally {
+      if (session === current) {
+        busyButton($("saveDecorButton"), false);
+        setModalLock(false);
+      }
+    }
+  });
+
   /* =========================================================
      History API 路由
      ========================================================= */
@@ -6127,6 +6607,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       "createButton",
       "authButton",
       "saveTimeButton",
+      "saveDecorButton",
       "sendButton"
     ].forEach(id => {
       busyButton($(id), false);
@@ -6231,8 +6712,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       $("shareButton").hidden = true;
 
       $("homeView").hidden = false;
+      $("decorButton").hidden = true;
 
       $("homeArt").appendChild($("treeArt"));
+      applyDecor(DEFAULT_DECOR);
 
       updateTitle();
 
@@ -6248,6 +6731,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     $("treeView").hidden = false;
     $("ownerLabel").textContent="找回树主身份";
     $("plantAnother").hidden=false;
+    $("decorButton").hidden=true;
+    applyDecor(DEFAULT_DECOR);
     $("helpButton").hidden = true;
     $("shareButton").hidden = false;
 
@@ -6308,10 +6793,9 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       if (current !== session) return;
       tick(current);
       // Only poll visible, sealed trees. Skip reads while someone is composing.
-      if (current.data && !current.data.unlocked && !current.failed &&
+      if (current.data && !current.failed &&
           !document.hidden && !modalName && !current.fetching && navigator.onLine !== false &&
-          Date.now() - current.lastLoaded > 30000 &&
-          current.data.unlockAt > Date.now() + current.clockOffset) {
+          Date.now() - current.lastLoaded > 30000) {
         loadTree(current,{background:true});
       }
     }, 500);

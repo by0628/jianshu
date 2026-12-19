@@ -1,58 +1,92 @@
 // 缄树 · Cloudflare Pages Functions (advanced mode) + D1
-// 封印在服务端执行：未解锁的公开接口只 SELECT 挂饰 id/icon/created_at，
-// 不查询、不返回 nickname/content。Owner Key 只存 SHA-256 哈希。
-// D1 绑定名必须为 DB。表结构首次请求时自动创建（也可手动跑 schema.sql）。
+// 留言权限在服务端执行：每封信有自己的拆封时间与可见范围。
+// 私密信访客接口永远只返回挂饰；公开信过了该信拆封时间才返回昵称/正文；
+// 未到拆封时间，树主接口也不下发昵称/正文。Owner Key 只存 SHA-256 哈希。
+// D1 绑定名必须为 DB。表结构首次请求时自动创建并安全迁移（也可手动跑 schema.sql）。
 
 const ICONS = new Set([
   "bauble", "star", "moon", "bell",
   "snowflake", "heart", "gift", "diamond",
+  "envelope", "gingerbread", "candy", "stocking",
+  "pinecone", "cocoa", "holly", "snowman",
 ]);
+const DECOR = {
+  tree: new Set(["fir", "pine", "silver"]),
+  topper: new Set(["star", "bow", "snowflake"]),
+  lights: new Set(["gold", "color", "off"]),
+  bg: new Set(["snow", "hearth", "aurora"]),
+};
+const DEFAULT_DECOR = { tree: "fir", topper: "star", lights: "gold", bg: "snow" };
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_MESSAGES_PER_TREE = 5000;
 const MAX_UNLOCK_AT = 4102444800000; // 2100-01-01 UTC
 
 let schemaReady = null;
 
+async function addColumn(db, table, column, type) {
+  try {
+    await db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`).run();
+  } catch (err) {
+    if (!/duplicate column/i.test(String(err && err.message))) throw err;
+  }
+}
+
 function ensureSchema(db) {
   if (!schemaReady) {
     schemaReady = (async () => {
       await db.batch([
-      db.prepare(
-        `CREATE TABLE IF NOT EXISTS trees (
-           id TEXT PRIMARY KEY,
-           title TEXT NOT NULL,
-           owner_name TEXT NOT NULL DEFAULT '',
-           owner_key_hash TEXT NOT NULL,
-           unlock_at INTEGER NOT NULL,
-           created_at INTEGER NOT NULL
-         )`
-      ),
-      db.prepare(
-        `CREATE TABLE IF NOT EXISTS messages (
-           id TEXT PRIMARY KEY,
-           tree_id TEXT NOT NULL REFERENCES trees(id),
-           nickname TEXT NOT NULL DEFAULT '',
-           content TEXT NOT NULL,
-           icon TEXT NOT NULL DEFAULT 'bauble',
-           sealed INTEGER NOT NULL DEFAULT 0,
-           created_at INTEGER NOT NULL
-         )`
-      ),
-      db.prepare(
-        `CREATE INDEX IF NOT EXISTS idx_messages_tree
-           ON messages(tree_id, created_at)`
-      ),
+        db.prepare(
+          `CREATE TABLE IF NOT EXISTS trees (
+             id TEXT PRIMARY KEY,
+             title TEXT NOT NULL,
+             owner_name TEXT NOT NULL DEFAULT '',
+             owner_key_hash TEXT NOT NULL,
+             unlock_at INTEGER NOT NULL,
+             decor_tree TEXT,
+             decor_topper TEXT,
+             decor_lights TEXT,
+             decor_bg TEXT,
+             created_at INTEGER NOT NULL
+           )`
+        ),
+        db.prepare(
+          `CREATE TABLE IF NOT EXISTS messages (
+             id TEXT PRIMARY KEY,
+             tree_id TEXT NOT NULL REFERENCES trees(id),
+             nickname TEXT NOT NULL DEFAULT '',
+             content TEXT NOT NULL,
+             icon TEXT NOT NULL DEFAULT 'bauble',
+             sealed INTEGER NOT NULL DEFAULT 0,
+             visibility TEXT,
+             unlock_at INTEGER,
+             created_at INTEGER NOT NULL
+           )`
+        ),
+        db.prepare(
+          `CREATE INDEX IF NOT EXISTS idx_messages_tree
+             ON messages(tree_id, created_at)`
+        ),
       ]);
-      // 旧库迁移：补 sealed 列；已存在时忽略重复加列错误。
-      try {
-        await db
-          .prepare(
-            "ALTER TABLE messages ADD COLUMN sealed INTEGER NOT NULL DEFAULT 0"
-          )
-          .run();
-      } catch (err) {
-        if (!/duplicate column/i.test(String(err && err.message))) throw err;
-      }
+      // 旧库安全迁移：补列（已存在忽略），只补 NULL 值，重复执行不覆盖已迁移数据。
+      await addColumn(db, "messages", "sealed", "INTEGER NOT NULL DEFAULT 0");
+      await addColumn(db, "messages", "visibility", "TEXT");
+      await addColumn(db, "messages", "unlock_at", "INTEGER");
+      await addColumn(db, "trees", "decor_tree", "TEXT");
+      await addColumn(db, "trees", "decor_topper", "TEXT");
+      await addColumn(db, "trees", "decor_lights", "TEXT");
+      await addColumn(db, "trees", "decor_bg", "TEXT");
+      // 旧「内容保密」(sealed=1) 迁成只给树主看；普通旧信沿用公开约定。
+      await db.prepare(
+        `UPDATE messages
+            SET visibility = CASE WHEN sealed = 1 THEN 'private' ELSE 'public' END
+          WHERE visibility IS NULL`
+      ).run();
+      // 旧信没有逐封时间，以迁移时树上设置的时间为准。
+      await db.prepare(
+        `UPDATE messages
+            SET unlock_at = (SELECT unlock_at FROM trees WHERE trees.id = messages.tree_id)
+          WHERE unlock_at IS NULL`
+      ).run();
     })().catch((err) => {
       schemaReady = null;
       throw err;
@@ -123,10 +157,31 @@ function validUnlockAt(v) {
 async function getTree(db, id) {
   return db
     .prepare(
-      "SELECT id, title, owner_name, owner_key_hash, unlock_at, created_at FROM trees WHERE id = ?"
+      "SELECT id, title, owner_name, owner_key_hash, unlock_at, decor_tree, decor_topper, decor_lights, decor_bg, created_at FROM trees WHERE id = ?"
     )
     .bind(id)
     .first();
+}
+
+function treeDecor(tree) {
+  const pick = (value, key) =>
+    DECOR[key].has(value) ? value : DEFAULT_DECOR[key];
+  return {
+    tree: pick(tree && tree.decor_tree, "tree"),
+    topper: pick(tree && tree.decor_topper, "topper"),
+    lights: pick(tree && tree.decor_lights, "lights"),
+    bg: pick(tree && tree.decor_bg, "bg"),
+  };
+}
+
+function validDecor(value) {
+  if (!value || typeof value !== "object") return null;
+  const decor = {};
+  for (const key of Object.keys(DECOR)) {
+    if (!DECOR[key].has(value[key])) return null;
+    decor[key] = value[key];
+  }
+  return decor;
 }
 
 // Per-tree credentials keep multiple trees independent even in a shared browser.
@@ -156,26 +211,49 @@ async function requireOwner(request, db, id) {
   return { tree };
 }
 
-// hideSealed=true（树主预览且未解锁）时，保密留言正文在 SQL 层就不取出，
-// 只返回空字符串 + sealed 标记，昵称照常返回。
-async function listMessages(db, treeId, hideSealed = false) {
-  const { results } = await db
-    .prepare(
-      `SELECT id, nickname,
-              CASE WHEN ? = 1 AND sealed = 1 THEN '' ELSE content END AS content,
-              icon, sealed, created_at
-         FROM messages WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
-    )
-    .bind(hideSealed ? 1 : 0, treeId)
-    .all();
-  return results.map((m) => ({
+function mapMessage(m, now) {
+  const locked = !(m.unlock_at <= now);
+  return {
     id: m.id,
     nickname: m.nickname,
     content: m.content,
     icon: m.icon,
-    sealed: m.sealed === 1,
+    visibility: m.visibility === "private" ? "private" : "public",
+    unlockAt: m.unlock_at,
+    locked,
+    // 兼容旧前端字段：sealed 表示这封信还没到拆封时间。
+    sealed: locked,
     createdAt: m.created_at,
-  }));
+  };
+}
+
+// 访客只拿到已拆封的公开信；私密信与未拆封信的昵称/正文不进查询结果。
+async function publicMessages(db, treeId, now) {
+  const { results } = await db
+    .prepare(
+      `SELECT id, nickname, content, icon, visibility, unlock_at, created_at
+         FROM messages
+        WHERE tree_id = ? AND visibility = 'public' AND unlock_at <= ?
+        ORDER BY created_at ASC, id ASC`
+    )
+    .bind(treeId, now)
+    .all();
+  return results.map((m) => mapMessage(m, now));
+}
+
+// 树主可看全部信，但未到该信拆封时间时昵称/正文在 SQL 层就不取出。
+async function ownerMessages(db, treeId, now) {
+  const { results } = await db
+    .prepare(
+      `SELECT id,
+              CASE WHEN unlock_at > ? THEN '' ELSE nickname END AS nickname,
+              CASE WHEN unlock_at > ? THEN '' ELSE content END AS content,
+              icon, visibility, unlock_at, created_at
+         FROM messages WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
+    )
+    .bind(now, now, treeId)
+    .all();
+  return results.map((m) => mapMessage(m, now));
 }
 
 async function createTree(request, db) {
@@ -220,36 +298,36 @@ async function readTree(db, id) {
   const tree = await getTree(db, id);
   if (!tree) return fail(404, "未找到这棵树，请检查链接。");
 
-  const unlocked = Date.now() >= tree.unlock_at;
+  const now = Date.now();
+  const unlocked = now >= tree.unlock_at;
 
-  // 封印期只查挂饰字段，正文与昵称不进查询结果。
+  // 挂饰只带图标与拆封元数据，不带昵称/正文。
   const { results: ornaments } = await db
     .prepare(
-      `SELECT id, icon, created_at FROM messages
+      `SELECT id, icon, visibility, unlock_at, created_at FROM messages
         WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
     )
     .bind(id)
     .all();
 
-  const data = {
+  return json({
     title: tree.title,
     ownerName: tree.owner_name,
     unlockAt: tree.unlock_at,
     unlocked,
-    serverTime: Date.now(),
+    decor: treeDecor(tree),
+    serverTime: now,
     messageCount: ornaments.length,
     ornaments: ornaments.map((o) => ({
       id: o.id,
       icon: o.icon,
+      visibility: o.visibility === "private" ? "private" : "public",
+      unlockAt: o.unlock_at,
       createdAt: o.created_at,
     })),
-  };
-
-  if (unlocked) {
-    data.messages = await listMessages(db, id);
-  }
-
-  return json(data);
+    // 只有已拆封的公开信会出现在这里；私密信永远不下发给访客。
+    messages: await publicMessages(db, id, now),
+  });
 }
 
 async function createMessage(request, db, id) {
@@ -261,8 +339,12 @@ async function createMessage(request, db, id) {
 
   const nickname =
     typeof body.nickname === "string" ? body.nickname.trim() : "";
-  // 内容保密：解锁前树主预览也不下发正文，解锁后正常可见。
-  const sealed = body.sealed === true ? 1 : 0;
+  // 可见范围二选一；未明确选择时默认只给树主看，避免意外公开。
+  const visibility =
+    body.visibility === "public" || body.visibility === "private"
+      ? body.visibility
+      : "private";
+  const sealed = visibility === "private" ? 1 : 0;
   const content = typeof body.content === "string" ? body.content : "";
   const icon = ICONS.has(body.icon) ? body.icon : "bauble";
 
@@ -274,46 +356,71 @@ async function createMessage(request, db, id) {
   const now = Date.now();
   const inserted = await db
     .prepare(
-      `INSERT INTO messages (id, tree_id, nickname, content, icon, sealed, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM messages WHERE tree_id = ?) < ?`
+      `INSERT INTO messages
+         (id, tree_id, nickname, content, icon, sealed, visibility, unlock_at, created_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE (SELECT COUNT(*) FROM messages WHERE tree_id = ?) < ?`
     )
-    .bind(msgId, id, nickname, content, icon, sealed, now, id, MAX_MESSAGES_PER_TREE)
+    // 拆封时间在发送时锁定为树当前时间，树主以后改时间只影响新信。
+    .bind(msgId, id, nickname, content, icon, sealed, visibility, tree.unlock_at, now, id, MAX_MESSAGES_PER_TREE)
     .run();
 
   if (!inserted.meta.changes) return fail(403, "这棵树上的祝福已经挂满了。");
-  return json({ id: msgId, createdAt: now }, 201);
+  return json({ id: msgId, createdAt: now, visibility, unlockAt: tree.unlock_at }, 201);
 }
 
 async function ownerRead(request, db, id) {
   const { tree, error } = await requireOwner(request, db, id);
   if (error) return error;
-  const unlocked = Date.now() >= tree.unlock_at;
+  const now = Date.now();
   return json({
     title: tree.title,
     ownerName: tree.owner_name,
     unlockAt: tree.unlock_at,
-    unlocked,
-    // 未解锁时保密留言正文不下发；普通留言树主仍可提前预览。
-    messages: await listMessages(db, id, !unlocked),
+    unlocked: now >= tree.unlock_at,
+    decor: treeDecor(tree),
+    serverTime: now,
+    // 未到拆封时间的信，树主也读不到昵称/正文。
+    messages: await ownerMessages(db, id, now),
   });
 }
 
 async function ownerPatch(request, db, id) {
-  const { error } = await requireOwner(request, db, id);
+  const { tree, error } = await requireOwner(request, db, id);
   if (error) return error;
 
   const body = await readBody(request);
-  const unlockAt = body ? Math.trunc(Number(body.unlockAt)) : NaN;
-  if (!validUnlockAt(unlockAt)) {
-    return fail(400, "请选择有效的日期和时间。");
+  if (!body) return fail(400, "请求数据不正确，请重试。");
+
+  const hasTime = body.unlockAt !== undefined;
+  const hasDecor = body.decor !== undefined;
+  if (!hasTime && !hasDecor) return fail(400, "没有要保存的修改。");
+
+  let unlockAt = tree.unlock_at;
+  if (hasTime) {
+    unlockAt = Math.trunc(Number(body.unlockAt));
+    if (!validUnlockAt(unlockAt)) {
+      return fail(400, "请选择有效的日期和时间。");
+    }
+  }
+
+  let decor = treeDecor(tree);
+  if (hasDecor) {
+    decor = validDecor(body.decor);
+    if (!decor) return fail(400, "装扮选项不正确，请重新选择。");
   }
 
   await db
-    .prepare("UPDATE trees SET unlock_at = ? WHERE id = ?")
-    .bind(unlockAt, id)
+    .prepare(
+      `UPDATE trees
+          SET unlock_at = ?, decor_tree = ?, decor_topper = ?,
+              decor_lights = ?, decor_bg = ?
+        WHERE id = ?`
+    )
+    .bind(unlockAt, decor.tree, decor.topper, decor.lights, decor.bg, id)
     .run();
 
-  return json({ ok: true, unlockAt });
+  return json({ ok: true, unlockAt, decor });
 }
 
 async function ownerDeleteMessage(request, db, id, msgId) {
