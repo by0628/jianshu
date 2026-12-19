@@ -581,6 +581,16 @@ export default {
           const response = json({ owner: true });
           return method === "POST" ? remember(response, request, id, key) : response;
         }
+        if (seg.length === 5 && seg[3] === "owner" && seg[4] === "key") {
+          // 已登录状态下再次显示备用码：只回显调用方自己带来的码
+          // （HttpOnly cookie 或 X-Owner-Key 头），且须先通过哈希验证。
+          // 只接受 POST，借用上面的同源 Origin 校验；响应 no-store。
+          if (method !== "POST") return fail(405, "方法不允许。");
+          const { error } = await requireOwner(request, env.DB, id);
+          if (error) return error;
+          const key = request.headers.get("X-Owner-Key") ?? browserKey(request, id);
+          return json({ ownerKey: key });
+        }
         if (seg.length === 4 && seg[3] === "owner") {
           if (method === "GET") return await ownerRead(request, env.DB, id);
           if (method === "PATCH") return await ownerPatch(request, env.DB, id);

@@ -2615,8 +2615,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         </div>
 
         <details id="backup">
-          <summary>仅此一次 · 备份换设备用的树主码（可选）</summary>
-          <p class="field-note">此码只在这里显示一次。请和树链接一起私下保管，切勿发给朋友。没有备用码且原浏览器数据丢失时，无法找回管理权限。</p>
+          <summary>备份换设备用的树主码（可选）</summary>
+          <p class="field-note">请和树链接一起私下保管，切勿发给朋友。之后在已登录的浏览器里，可到「管理我的树」再次查看；没有备用码且原浏览器数据丢失时，无法找回管理权限。</p>
           <div class="field">
           <div class="field-head">
             <label for="createdKey">树主备用码</label>
@@ -3046,6 +3046,36 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
           <svg class="icon" aria-hidden="true"><use href="#i-spark" xlink:href="#i-spark"/></svg>
           装扮我的树
         </button>
+        <button type="button" class="secondary decor-entry" id="showBackupKeyButton">
+          <svg class="icon" aria-hidden="true"><use href="#i-key" xlink:href="#i-key"/></svg>
+          查看备用码
+        </button>
+        <div id="backupKeyPanel" hidden>
+          <div class="field">
+            <div class="field-head">
+              <label for="backupKeyValue">树主备用码</label>
+              <small>仅树主可见</small>
+            </div>
+            <div class="copy-row">
+              <input
+                id="backupKeyValue"
+                class="key-display"
+                type="text"
+                readonly
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <button type="button" class="secondary" id="copyBackupKey">
+                <svg class="icon" aria-hidden="true">
+                  <use href="#i-copy" xlink:href="#i-copy"/>
+                </svg>
+                复制
+              </button>
+            </div>
+          </div>
+          <p class="field-note">换设备或清浏览器数据后，靠这个码找回管理权限。私下保管好，切勿发给朋友。</p>
+        </div>
+        <p class="field-note" id="backupKeyNote" hidden></p>
         <div class="list-title">
           <h3>全部留言 <small id="ownerCount"></small></h3>
           <button type="button" class="quiet-btn" id="reloadOwnerButton">
@@ -4468,6 +4498,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
     if (modalName === "manage") {
       $("exitManagement").disabled = locked;
+      $("showBackupKeyButton").disabled = locked;
+      $("copyBackupKey").disabled = locked;
       $("reloadOwnerButton").disabled = locked;
       $("saveTimeButton").disabled = locked;
       $("manageUnlockAt").disabled = locked;
@@ -4488,6 +4520,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
     $("ownerKeyInput").value = "";
     $("ownerKeyInput").type = "password";
+    $("backupKeyValue").value = "";
+    $("backupKeyPanel").hidden = true;
+    $("backupKeyNote").hidden = true;
+    $("backupKeyNote").textContent = "";
 
     replace($("toggleKey"), svgIcon("i-eye", "icon"));
     $("toggleKey").setAttribute("aria-label", "显示密钥");
@@ -7313,6 +7349,56 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     authenticate();
   });
 
+  // 已登录状态下再次显示备用码，方便保存。
+  // 本地有码（本次输入/旧版存储）直接显示；没有则凭浏览器里
+  // 已登录的 HttpOnly cookie 向服务端回显——服务端验过哈希才返回，
+  // 码只在本机显示，不进 URL、不存新副本。
+  $("showBackupKeyButton").addEventListener("click", async () => {
+    const current = session;
+    if (!current?.data || modalLocked) return;
+    if (!$("backupKeyPanel").hidden) {
+      $("backupKeyPanel").hidden = true;
+      $("backupKeyValue").value = "";
+      return;
+    }
+    $("backupKeyNote").hidden = true;
+    let key = current.key || temporaryKeys.get(current.id) || storedKey(current) || "";
+    if (!/^[A-Za-z0-9_-]{32}$/.test(key)) {
+      key = "";
+      const button = $("showBackupKeyButton");
+      button.disabled = true;
+      try {
+        const result = await api(current.path + "/owner/key", { method: "POST" });
+        if (session !== current || modalName !== "manage") return;
+        if (typeof result.ownerKey === "string" &&
+            /^[A-Za-z0-9_-]{32}$/.test(result.ownerKey)) {
+          key = result.ownerKey;
+        }
+      } catch (err) {
+        if (session !== current || modalName !== "manage") return;
+        $("backupKeyNote").textContent = err.status === 401
+          ? "这个浏览器里没有保存备用码，也没有登录状态，找不回了。请用种树时的浏览器打开，或重新种一棵。"
+          : "暂时没能取回备用码，请检查网络后再试。";
+        $("backupKeyNote").hidden = false;
+        return;
+      } finally {
+        button.disabled = false;
+      }
+    }
+    if (!key) {
+      $("backupKeyNote").textContent =
+        "这个浏览器里没有保存备用码，找不回了。请用种树时的浏览器打开，或重新种一棵。";
+      $("backupKeyNote").hidden = false;
+      return;
+    }
+    $("backupKeyValue").value = key;
+    $("backupKeyPanel").hidden = false;
+  });
+
+  $("copyBackupKey").addEventListener("click", () => {
+    copyText($("backupKeyValue").value, "备用码");
+  });
+
   /* =========================================================
      留言列表：公开阅读与树主管理共用
      ========================================================= */
@@ -7971,6 +8057,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       "toggleKey",
       "manageUnlockAt",
       "exitManagement",
+      "showBackupKeyButton",
+      "copyBackupKey",
       "reloadOwnerButton",
       "refreshButton",
       "modalClose"
