@@ -21,6 +21,11 @@ const DECOR = {
 const DEFAULT_DECOR = { tree: "fir", topper: "star", lights: "gold", bg: "snow" };
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_MESSAGES_PER_TREE = 5000;
+// 图片留言：前端压缩后 base64 存 D1。单图上限约 330KB 二进制，
+// 每棵树最多 200 张带图留言，防刷免费额度。
+const MAX_IMAGE_BASE64 = 450000;
+const MAX_IMAGES_PER_TREE = 200;
+const IMAGE_RE = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
 const MAX_UNLOCK_AT = 4102444800000; // 2100-01-01 UTC
 
 let schemaReady = null;
@@ -53,6 +58,7 @@ function ensureSchema(db) {
              sealed INTEGER NOT NULL DEFAULT 0,
              visibility TEXT,
              unlock_at INTEGER,
+             image TEXT,
              created_at INTEGER NOT NULL
            )`
         ),
@@ -69,6 +75,7 @@ function ensureSchema(db) {
         ["messages", "sealed", "INTEGER NOT NULL DEFAULT 0"],
         ["messages", "visibility", "TEXT"],
         ["messages", "unlock_at", "INTEGER"],
+        ["messages", "image", "TEXT"],
         ["trees", "decor_tree", "TEXT"],
         ["trees", "decor_topper", "TEXT"],
         ["trees", "decor_lights", "TEXT"],
@@ -158,9 +165,9 @@ function timingSafeEqual(a, b) {
 
 const charLen = (s) => Array.from(s).length;
 
-async function readBody(request) {
+async function readBody(request, maxBytes = 65536) {
   const len = Number(request.headers.get("content-length") || 0);
-  if (len > 65536) return null;
+  if (len > maxBytes) return null;
   try {
     const data = await request.json();
     return data && typeof data === "object" ? data : null;
@@ -171,6 +178,22 @@ async function readBody(request) {
 
 function validUnlockAt(v) {
   return Number.isFinite(v) && v > 0 && v <= MAX_UNLOCK_AT;
+}
+
+// 只收 jpeg/png/webp 的 data URL，并核对文件头魔数与声明类型一致，
+// 避免把任意数据塞进图片列。返回规范化后的字符串或 null。
+function validImage(value) {
+  if (typeof value !== "string" || value.length > MAX_IMAGE_BASE64 + 32) {
+    return null;
+  }
+  const match = IMAGE_RE.exec(value);
+  if (!match || match[2].length > MAX_IMAGE_BASE64) return null;
+  const head = match[2].slice(0, 16);
+  const magicOk =
+    (match[1] === "jpeg" && head.startsWith("/9j/")) ||
+    (match[1] === "png" && head.startsWith("iVBORw0KGgo")) ||
+    (match[1] === "webp" && head.startsWith("UklGR"));
+  return magicOk ? value : null;
 }
 
 async function getTree(db, id) {
@@ -238,6 +261,9 @@ function mapMessage(m, now) {
     content: m.content,
     icon: m.icon,
     visibility: m.visibility === "private" ? "private" : "public",
+    // 图片与正文同可见性：调用方 SQL 已保证不该给的图片不取出，
+    // 这里只透传取到的值（null 表示无图或未拆封）。
+    image: typeof m.image === "string" && m.image ? m.image : null,
     unlockAt: m.unlock_at,
     locked,
     // 兼容旧前端字段：sealed 表示这封信还没到拆封时间。
@@ -253,10 +279,11 @@ async function ownerMessages(db, treeId, now) {
       `SELECT id,
               CASE WHEN unlock_at > ? THEN '' ELSE nickname END AS nickname,
               CASE WHEN unlock_at > ? THEN '' ELSE content END AS content,
+              CASE WHEN unlock_at > ? THEN NULL ELSE image END AS image,
               icon, visibility, unlock_at, created_at
          FROM messages WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
     )
-    .bind(now, now, treeId)
+    .bind(now, now, now, treeId)
     .all();
   return results.map((m) => mapMessage(m, now));
 }
@@ -318,7 +345,7 @@ async function readTree(db, id) {
       .bind(id),
     db
       .prepare(
-        `SELECT id, nickname, content, icon, visibility, unlock_at, created_at
+        `SELECT id, nickname, content, image, icon, visibility, unlock_at, created_at
            FROM messages
           WHERE tree_id = ? AND visibility = 'public' AND unlock_at <= ?
           ORDER BY created_at ASC, id ASC`
@@ -352,8 +379,8 @@ async function createMessage(request, db, id) {
   const tree = await getTree(db, id);
   if (!tree) return fail(404, "未找到这棵树，请检查链接。");
 
-  const body = await readBody(request);
-  if (!body) return fail(400, "请求数据不正确，请重试。");
+  const body = await readBody(request, MAX_IMAGE_BASE64 + 65536);
+  if (!body) return fail(400, "请求数据不正确，或图片太大了，请换一张小一点的。");
 
   const nickname =
     typeof body.nickname === "string" ? body.nickname.trim() : "";
@@ -370,20 +397,35 @@ async function createMessage(request, db, id) {
   if (!content.trim()) return fail(400, "请写下你的祝福。");
   if (charLen(content) > 4000) return fail(400, "正文最多 4000 字。");
 
+  let image = null;
+  if (body.image !== undefined && body.image !== null && body.image !== "") {
+    image = validImage(body.image);
+    if (!image) {
+      return fail(400, "图片格式不对或太大了，请换一张 JPG/PNG/WebP 图片。");
+    }
+  }
+
   const msgId = randomId(12);
   const now = Date.now();
   const inserted = await db
     .prepare(
       `INSERT INTO messages
-         (id, tree_id, nickname, content, icon, sealed, visibility, unlock_at, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
-        WHERE (SELECT COUNT(*) FROM messages WHERE tree_id = ?) < ?`
+         (id, tree_id, nickname, content, icon, sealed, visibility, unlock_at, image, created_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE (SELECT COUNT(*) FROM messages WHERE tree_id = ?) < ?
+          AND (? IS NULL OR
+               (SELECT COUNT(*) FROM messages
+                 WHERE tree_id = ? AND image IS NOT NULL) < ?)`
     )
     // 拆封时间在发送时锁定为树当前时间，树主以后改时间只影响新信。
-    .bind(msgId, id, nickname, content, icon, sealed, visibility, tree.unlock_at, now, id, MAX_MESSAGES_PER_TREE)
+    .bind(msgId, id, nickname, content, icon, sealed, visibility, tree.unlock_at, image, now, id, MAX_MESSAGES_PER_TREE, image, id, MAX_IMAGES_PER_TREE)
     .run();
 
-  if (!inserted.meta.changes) return fail(403, "这棵树上的祝福已经挂满了。");
+  if (!inserted.meta.changes) {
+    return fail(403, image
+      ? "这棵树上的图片已经挂满了，可以去掉图片再发。"
+      : "这棵树上的祝福已经挂满了。");
+  }
   return json({ id: msgId, createdAt: now, visibility, unlockAt: tree.unlock_at }, 201);
 }
 
@@ -398,7 +440,7 @@ async function ownerRead(request, db, id) {
     unlocked: now >= tree.unlock_at,
     decor: treeDecor(tree),
     serverTime: now,
-    // 未到拆封时间的信，树主也读不到昵称/正文。
+    // 未到拆封时间的信，树主也读不到昵称/正文/图片。
     messages: await ownerMessages(db, id, now),
   });
 }
@@ -419,6 +461,18 @@ async function ownerPatch(request, db, id) {
     unlockAt = Math.trunc(Number(body.unlockAt));
     if (!validUnlockAt(unlockAt)) {
       return fail(400, "请选择有效的日期和时间。");
+    }
+  }
+
+  // 惊喜感锁定：树上已经有人留言后，整树拆封时间不能再改。
+  // 改成同一个时间不算改（装扮保存等场景不受影响）。
+  if (hasTime && unlockAt !== tree.unlock_at) {
+    const row = await db
+      .prepare("SELECT COUNT(*) AS n FROM messages WHERE tree_id = ?")
+      .bind(id)
+      .first();
+    if (row && row.n > 0) {
+      return fail(409, "已经有人留言，拆封时间不能再改了。");
     }
   }
 
