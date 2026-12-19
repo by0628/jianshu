@@ -241,8 +241,13 @@ async function createMessage(request, db, id) {
   const body = await readBody(request);
   if (!body) return fail(400, "请求数据不正确，请重试。");
 
+  // 对树主也匿名：昵称一律存空字符串，不落库任何可识别信息。
   const nickname =
-    typeof body.nickname === "string" ? body.nickname.trim() : "";
+    body.anonymous === true
+      ? ""
+      : typeof body.nickname === "string"
+        ? body.nickname.trim()
+        : "";
   const content = typeof body.content === "string" ? body.content : "";
   const icon = ICONS.has(body.icon) ? body.icon : "bauble";
 

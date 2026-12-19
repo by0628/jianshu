@@ -2630,6 +2630,11 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
             <span class="validation" id="nicknameValidation" hidden></span>
           </div>
 
+          <label class="check-label">
+            <input type="checkbox" id="anonymousToOwner">
+            对树主也匿名（勾选后不保存昵称，树主也看不到你是谁）
+          </label>
+
           <div class="field">
             <div class="field-head">
               <label for="messageContent">祝福正文</label>
@@ -4497,11 +4502,15 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   }
 
   function validateLetter(showEmpty = false) {
-    const nicknameLength = setCount(
+    const anonymous = $("anonymousToOwner").checked;
+
+    let nicknameLength = setCount(
       $("nickname"),
       $("nicknameCount"),
       30
     );
+
+    if (anonymous) nicknameLength = 0;
 
     const contentLength = setCount(
       $("messageContent"),
@@ -4542,6 +4551,9 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   }
 
   function resetLetter() {
+    $("anonymousToOwner").checked = false;
+    $("nickname").disabled = false;
+    $("nickname").placeholder = "留下你的名字，或保持匿名";
     $("nickname").value = "";
     $("messageContent").value = "";
 
@@ -4567,6 +4579,20 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     validateLetter();
   });
 
+  $("anonymousToOwner").addEventListener("change", () => {
+    const anonymous = $("anonymousToOwner").checked;
+
+    if (anonymous) $("nickname").value = "";
+
+    $("nickname").disabled = anonymous;
+    $("nickname").placeholder = anonymous
+      ? "已匿名，树主也看不到昵称"
+      : "留下你的名字，或保持匿名";
+
+    clearError($("messageError"));
+    validateLetter();
+  });
+
   $("messageContent").addEventListener("input", () => {
     clearError($("messageError"));
     validateLetter();
@@ -4583,7 +4609,9 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   });
 
   function setLetterDisabled(disabled) {
-    $("nickname").disabled = disabled;
+    $("nickname").disabled =
+      disabled || $("anonymousToOwner").checked;
+    $("anonymousToOwner").disabled = disabled;
     $("messageContent").disabled = disabled;
 
     $("iconChoices").querySelectorAll("button").forEach(button => {
@@ -4613,8 +4641,11 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       return;
     }
 
+    const anonymous = $("anonymousToOwner").checked;
+
     const body = {
-      nickname: $("nickname").value.trim(),
+      nickname: anonymous ? "" : $("nickname").value.trim(),
+      anonymous,
       content: $("messageContent").value,
       icon: selectedIcon
     };
