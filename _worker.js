@@ -25,14 +25,6 @@ const MAX_UNLOCK_AT = 4102444800000; // 2100-01-01 UTC
 
 let schemaReady = null;
 
-async function addColumn(db, table, column, type) {
-  try {
-    await db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`).run();
-  } catch (err) {
-    if (!/duplicate column/i.test(String(err && err.message))) throw err;
-  }
-}
-
 function ensureSchema(db) {
   if (!schemaReady) {
     schemaReady = (async () => {
@@ -69,26 +61,51 @@ function ensureSchema(db) {
              ON messages(tree_id, created_at)`
         ),
       ]);
-      // 旧库安全迁移：补列（已存在忽略），只补 NULL 值，重复执行不覆盖已迁移数据。
-      await addColumn(db, "messages", "sealed", "INTEGER NOT NULL DEFAULT 0");
-      await addColumn(db, "messages", "visibility", "TEXT");
-      await addColumn(db, "messages", "unlock_at", "INTEGER");
-      await addColumn(db, "trees", "decor_tree", "TEXT");
-      await addColumn(db, "trees", "decor_topper", "TEXT");
-      await addColumn(db, "trees", "decor_lights", "TEXT");
-      await addColumn(db, "trees", "decor_bg", "TEXT");
-      // 旧「内容保密」(sealed=1) 迁成只给树主看；普通旧信沿用公开约定。
-      await db.prepare(
-        `UPDATE messages
-            SET visibility = CASE WHEN sealed = 1 THEN 'private' ELSE 'public' END
-          WHERE visibility IS NULL`
-      ).run();
-      // 旧信没有逐封时间，以迁移时树上设置的时间为准。
-      await db.prepare(
-        `UPDATE messages
-            SET unlock_at = (SELECT unlock_at FROM trees WHERE trees.id = messages.tree_id)
-          WHERE unlock_at IS NULL`
-      ).run();
+      // 旧库安全迁移：先一次查清两张表已有的列，只补缺的列，
+      // 只补 NULL 值，重复执行不覆盖已迁移数据。
+      // 冷启动 isolate 只剩建表/查列/补列+回填三次往返，
+      // 不再逐列串行 ALTER（国内慢网下冷启动明显更快）。
+      const wanted = [
+        ["messages", "sealed", "INTEGER NOT NULL DEFAULT 0"],
+        ["messages", "visibility", "TEXT"],
+        ["messages", "unlock_at", "INTEGER"],
+        ["trees", "decor_tree", "TEXT"],
+        ["trees", "decor_topper", "TEXT"],
+        ["trees", "decor_lights", "TEXT"],
+        ["trees", "decor_bg", "TEXT"],
+      ];
+      const { results: schemas } = await db
+        .prepare(
+          "SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name IN ('trees', 'messages')"
+        )
+        .all();
+      const tableSql = {};
+      for (const row of schemas) tableSql[row.name] = row.sql || "";
+      const missing = wanted.filter(
+        ([table, column]) =>
+          !new RegExp("\\b" + column + "\\b").test(tableSql[table] || "")
+      );
+      if (missing.length) {
+        await db.batch(
+          missing.map(([table, column, type]) =>
+            db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
+          )
+        );
+      }
+      await db.batch([
+        // 旧「内容保密」(sealed=1) 迁成只给树主看；普通旧信沿用公开约定。
+        db.prepare(
+          `UPDATE messages
+              SET visibility = CASE WHEN sealed = 1 THEN 'private' ELSE 'public' END
+            WHERE visibility IS NULL`
+        ),
+        // 旧信没有逐封时间，以迁移时树上设置的时间为准。
+        db.prepare(
+          `UPDATE messages
+              SET unlock_at = (SELECT unlock_at FROM trees WHERE trees.id = messages.tree_id)
+            WHERE unlock_at IS NULL`
+        ),
+      ]);
     })().catch((err) => {
       schemaReady = null;
       throw err;
@@ -229,20 +246,6 @@ function mapMessage(m, now) {
   };
 }
 
-// 访客只拿到已拆封的公开信；私密信与未拆封信的昵称/正文不进查询结果。
-async function publicMessages(db, treeId, now) {
-  const { results } = await db
-    .prepare(
-      `SELECT id, nickname, content, icon, visibility, unlock_at, created_at
-         FROM messages
-        WHERE tree_id = ? AND visibility = 'public' AND unlock_at <= ?
-        ORDER BY created_at ASC, id ASC`
-    )
-    .bind(treeId, now)
-    .all();
-  return results.map((m) => mapMessage(m, now));
-}
-
 // 树主可看全部信，但未到该信拆封时间时昵称/正文在 SQL 层就不取出。
 async function ownerMessages(db, treeId, now) {
   const { results } = await db
@@ -297,26 +300,40 @@ async function createTree(request, db) {
 }
 
 async function readTree(db, id) {
-  const tree = await getTree(db, id);
-  if (!tree) return fail(404, "未找到这棵树，请检查链接。");
-
   const now = Date.now();
-  const unlocked = now >= tree.unlock_at;
-
-  // 挂饰只带图标与拆封元数据，不带昵称/正文。
-  const { results: ornaments } = await db
-    .prepare(
-      `SELECT id, icon, visibility, unlock_at, created_at FROM messages
-        WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
-    )
-    .bind(id)
-    .all();
+  // 树、挂饰、已拆封公开信一次 batch 查完，只走一个 D1 往返。
+  // 挂饰只带图标与拆封元数据；私密信与未拆封信的昵称/正文不进查询结果，
+  // 只有已拆封的公开信会出现在 messages 里。
+  const [treeRes, ornamentRes, messageRes] = await db.batch([
+    db
+      .prepare(
+        "SELECT id, title, owner_name, owner_key_hash, unlock_at, decor_tree, decor_topper, decor_lights, decor_bg, created_at FROM trees WHERE id = ?"
+      )
+      .bind(id),
+    db
+      .prepare(
+        `SELECT id, icon, visibility, unlock_at, created_at FROM messages
+          WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
+      )
+      .bind(id),
+    db
+      .prepare(
+        `SELECT id, nickname, content, icon, visibility, unlock_at, created_at
+           FROM messages
+          WHERE tree_id = ? AND visibility = 'public' AND unlock_at <= ?
+          ORDER BY created_at ASC, id ASC`
+      )
+      .bind(id, now),
+  ]);
+  const tree = treeRes.results[0];
+  if (!tree) return fail(404, "未找到这棵树，请检查链接。");
+  const ornaments = ornamentRes.results;
 
   return json({
     title: tree.title,
     ownerName: tree.owner_name,
     unlockAt: tree.unlock_at,
-    unlocked,
+    unlocked: now >= tree.unlock_at,
     decor: treeDecor(tree),
     serverTime: now,
     messageCount: ornaments.length,
@@ -327,8 +344,7 @@ async function readTree(db, id) {
       unlockAt: o.unlock_at,
       createdAt: o.created_at,
     })),
-    // 只有已拆封的公开信会出现在这里；私密信永远不下发给访客。
-    messages: await publicMessages(db, id, now),
+    messages: messageRes.results.map((m) => mapMessage(m, now)),
   });
 }
 

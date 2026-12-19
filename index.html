@@ -3149,6 +3149,14 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   const DEFAULT_ICON = "bauble";
   const SHANGHAI_OFFSET = 8 * 60 * 60 * 1000;
   const REQUEST_TIMEOUT = 20000;
+  // 国内微信直连 pages.dev 经常慢/断：读请求单次 12 秒超时、自动重试，
+  // 写请求保持 20 秒且不自动重试，避免重复提交。
+  const GET_TIMEOUT = 12000;
+  const GET_ATTEMPTS = 3;
+  const GET_RETRY_DELAYS = [1000, 2500];
+  const TREE_CACHE_PREFIX = "jianshu:tree-cache:";
+  const TREE_CACHE_MAX_AGE = 90 * 24 * 60 * 60 * 1000;
+  const TREE_CACHE_KEEP = 8;
 
   let session = null;
   let routeVersion = 0;
@@ -3451,7 +3459,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     }
   }
 
-  async function api(url, options = {}) {
+  async function apiOnce(url, options = {}) {
     const method = options.method || "GET";
 
     const headers = {
@@ -3480,7 +3488,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         if (controller) controller.abort();
 
         reject(new APIError("请求超时，请检查网络后重试。"));
-      }, REQUEST_TIMEOUT);
+      }, options.timeout || REQUEST_TIMEOUT);
     });
 
     try {
@@ -3562,6 +3570,36 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     }
   }
 
+  // 只有读请求自动重试（网络失败/超时/5xx/408/429），4xx 不重试；
+  // 写请求一次定生死，避免留言/建树重复提交。
+  async function api(url, options = {}) {
+    const method = options.method || "GET";
+    if (method !== "GET") return apiOnce(url, options);
+
+    const attempts = options.attempts || GET_ATTEMPTS;
+    let lastError = null;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        return await apiOnce(url, {
+          ...options,
+          timeout: options.timeout || GET_TIMEOUT
+        });
+      } catch (err) {
+        lastError = err;
+        const retryable = err instanceof APIError &&
+          (err.status === 0 || err.status === 408 ||
+           err.status === 429 || err.status >= 500);
+        if (!retryable || attempt === attempts) throw err;
+        if (typeof options.onRetry === "function") {
+          try { options.onRetry(attempt + 1); } catch {}
+        }
+        await new Promise(resolve =>
+          setTimeout(resolve, GET_RETRY_DELAYS[attempt - 1] || 2500));
+      }
+    }
+    throw lastError;
+  }
+
   function validateMessages(messages) {
     if (
       !Array.isArray(messages) ||
@@ -3634,6 +3672,74 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     );
 
     return tree;
+  }
+
+  /* =========================================================
+     打开过的树本地缓存：只存公开接口返回并已校验的数据
+     （挂饰/装扮/标题/已拆封公开信），绝不存 Owner Key，
+     私密信与未拆封信正文公开接口本就不下发。
+     再次打开先秒显缓存，后台拉最新，拉不到保留缓存。
+     ========================================================= */
+
+  function readTreeCache(id) {
+    try {
+      const raw = localStorage.getItem(TREE_CACHE_PREFIX + id);
+      if (!raw) return null;
+      const cached = JSON.parse(raw);
+      if (!cached || cached.v !== 1 ||
+          !Number.isFinite(cached.savedAt) ||
+          Date.now() - cached.savedAt > TREE_CACHE_MAX_AGE) {
+        localStorage.removeItem(TREE_CACHE_PREFIX + id);
+        return null;
+      }
+      return {
+        data: validateTree(cached.data),
+        savedAt: cached.savedAt,
+        clockOffset: Number.isFinite(cached.clockOffset)
+          ? cached.clockOffset : 0
+      };
+    } catch {
+      try { localStorage.removeItem(TREE_CACHE_PREFIX + id); } catch {}
+      return null;
+    }
+  }
+
+  function saveTreeCache(current) {
+    if (!current || !current.data) return;
+    try {
+      const payload = {
+        v: 1,
+        savedAt: Date.now(),
+        clockOffset: current.clockOffset || 0,
+        data: current.data
+      };
+      let text = JSON.stringify(payload);
+      if (text.length > 350000) {
+        // 太大就只缓存树的样子，公开信正文等拉到最新再看。
+        payload.data = { ...current.data, messages: [] };
+        text = JSON.stringify(payload);
+      }
+      if (text.length > 350000) return;
+      localStorage.setItem(TREE_CACHE_PREFIX + current.id, text);
+      // 只保留最近打开的几棵，免得占满微信内置浏览器存储。
+      const entries = [];
+      for (const name of Object.keys(localStorage)) {
+        if (!name.startsWith(TREE_CACHE_PREFIX)) continue;
+        let savedAt = 0;
+        try {
+          savedAt = JSON.parse(localStorage.getItem(name)).savedAt || 0;
+        } catch {}
+        entries.push([name, savedAt]);
+      }
+      entries.sort((a, b) => b[1] - a[1]);
+      for (const [name] of entries.slice(TREE_CACHE_KEEP)) {
+        localStorage.removeItem(name);
+      }
+    } catch {}
+  }
+
+  function clearTreeCache(id) {
+    try { localStorage.removeItem(TREE_CACHE_PREFIX + id); } catch {}
   }
 
   /* =========================================================
@@ -5872,7 +5978,24 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     if (current !== session) return false;
 
     const sequence = ++current.readSequence;
-    const first = !current.data;
+    let first = !current.data;
+
+    // 再次打开先秒显上次的样子，后台再拉最新。
+    if (first) {
+      const cached = readTreeCache(current.id);
+      if (cached) {
+        current.data = cached.data;
+        current.fromCache = true;
+        current.clockOffset = cached.clockOffset;
+        current.dataLoadedServerTime =
+          cached.savedAt + cached.clockOffset;
+        first = false;
+        // 先占住 fetching，renderTree 里的 tick 才不会重复发起拉取。
+        current.fetching = true;
+        renderTree(current);
+      }
+    }
+    const cacheOnly = Boolean(current.fromCache);
 
     current.fetching = true;
     current.failed = false;
@@ -5892,7 +6015,16 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     }
 
     try {
-      const response = await api(current.path);
+      const response = await api(current.path, {
+        onRetry: attempt => {
+          if (current === session && sequence === current.readSequence &&
+              !$("treeLoading").hidden) {
+            $("loadingText").textContent = attempt === 2
+              ? "网络有点慢，正在再试一次…"
+              : "还在努力寻找这棵树…";
+          }
+        }
+      });
 
       if (
         current !== session ||
@@ -5912,6 +6044,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       );
 
       current.data = data;
+      current.fromCache = false;
+      saveTreeCache(current);
       current.dataLoadedServerTime = response.serverTime || Date.now();
       current.lastLoaded = Date.now();
       current.failed = false;
@@ -5938,7 +6072,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         toast("有新的祝福挂上了树");
       }
 
-      if (first) current.identifying = identify(current);
+      if (!current.identified) {
+        current.identified = true;
+        current.identifying = identify(current);
+      }
       if (justOpened) {
         shower($("treeArt"));
         playOpening(current);
@@ -5971,7 +6108,29 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         current.nextUnlockAttempt = Date.now() + 10000;
       }
 
-      if (first) {
+      if (err.status === 404) {
+        // 树确实不存在了，缓存也别留着骗人。
+        clearTreeCache(current.id);
+        current.data = null;
+        current.fromCache = false;
+        $("treeContent").hidden = true;
+        $("treeLoading").hidden = false;
+        $("loadingSpinner").hidden = true;
+        $("loadingHome").hidden = false;
+        $("loadingText").textContent = "这棵树暂时无法打开";
+        showError(
+          $("loadingError"),
+          err.message,
+          () => loadTree(current)
+        );
+      } else if (cacheOnly) {
+        // 拉不到最新就保留上次的样子，轻提示一句，不挡人看树/留言。
+        toast("网络慢，显示的是上次的样子", 3500);
+        if (!current.identified) {
+          current.identified = true;
+          current.identifying = identify(current);
+        }
+      } else if (first) {
         $("loadingSpinner").hidden = true;
         $("loadingHome").hidden = false;
 
@@ -6116,6 +6275,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       temporaryKeys.delete(current.id);
       removeLegacyKey(current);
       try { localStorage.removeItem(libraryPrefix + current.id); } catch {}
+      clearTreeCache(current.id);
       if (session !== current) return;
       markOwner(current,false);
       closeModal(true,true);
@@ -6972,6 +7132,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       });
       if (session !== current) return;
       current.data.decor = normalizeDecor(result.decor || decorDraft);
+      saveTreeCache(current);
       decorSaved = true;
       const backToManage = decorReturnManage;
       // 先解锁再关弹窗，否则 closeModal 会被 modalLocked 挡下，
