@@ -1925,6 +1925,139 @@ body[data-view="success"] #sky {
   .glint { opacity: .6; }
   .modal-panel { transform: none; }
 }
+/* Christmas colours and small-screen controls */
+:root { --gold:#ffda91; --muted:#bdcee4; --white:#f6f7ff; --line:#bbd7ff38; }
+.site-header nav { display:flex; gap:20px; align-items:center; }
+.site-header .quiet-btn { font-size:14px; color:#e4edff; }
+#music { min-height:36px; width:36px; border-radius:50%; border:1px solid #c3d9ff55; background:#cee2ff0f; }
+#music .icon { width:17px; height:17px; }
+#music[aria-pressed="true"] { background:var(--gold); color:#142b4c; }
+#music[aria-pressed="true"] .icon { animation:rock 1.6s ease infinite; }
+.home-title { color:#fff9ed; font-weight:600; letter-spacing:.054em; }
+.home-title span { color:#ffdc94; }
+.home-desc { color:#d6e3f8; font-size:15px; }
+.eyebrow { letter-spacing:.31em; color:#ffe1a5; }
+.glass, .modal-panel {
+  background:linear-gradient(140deg,#203e69ed,#10274bf2);
+  border-color:#cde3ff45;
+  box-shadow:0 20px 56px #01081f47,inset 0 1px 1px #fff1;
+  border-radius:22px;
+}
+#signature { margin-left:auto; min-height:24px; color:#ffdfa2; font-size:12px; }
+#titleCount { position:absolute; top:43px; right:12px; pointer-events:none; color:#a6bad4; font-size:12px; }
+#treeTitle { padding-right:68px; }
+input, textarea { background:#091c39a1; border:1px solid #aecaf838; border-radius:11px; }
+input::placeholder, textarea::placeholder { color:#a1b6d2; }
+.field-head { color:#f4f7ff; }
+#presets { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+#presets button {
+  min-height:62px; flex-direction:column; gap:1px; border:1px solid #b4d0f540;
+  border-radius:11px; font-size:14px; color:#d7e5f6; background:#0a1f403d;
+  transition:background .24s,border-color .24s,transform .24s;
+}
+#presets small { font:12px/1.45 var(--sans); opacity:.89; white-space:pre; }
+#presets button:hover, #presets button[aria-pressed="true"] {
+  border-color:#ffda91; color:#ffdf9e; background:#ffcb721a;
+}
+#presets .icon { width:17px; height:17px; }
+#customDate { margin-top:10px; }
+.hint { text-align:center; margin:12px 0 0; font-size:12px; color:#bfd1eb; }
+#rememberStatus { margin:0 0 16px; }
+#backup { margin:18px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; }
+#backup summary { cursor:pointer; color:#ffe1a5; font-size:13px; }
+#backup p { margin:12px 0; }
+#backup .field { margin-bottom:0; }
+#library { display:grid; gap:10px; }
+#library button { justify-content:space-between; overflow-wrap:anywhere; text-align:left; }
+.primary, .primary:hover:not(:disabled) {
+  position:relative; overflow:hidden; color:white; border:1px solid #ffb49666; border-radius:13px;
+  background:linear-gradient(112deg,#e94e48,#ce3142); font-weight:600;
+  box-shadow:0 7px 22px #a7163240,inset 0 1px 1px #ffffff40;
+}
+.primary::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg,transparent 33%,#fff3,transparent 67%);
+  transform:translateX(-100%); animation:shine 6s infinite;
+}
+.primary:hover:not(:disabled) { filter:brightness(1.12); }
+.create-card { padding-bottom:19px; }
+.tree-foot .quiet-btn,.timer-caption,.tree-owner,.ornament-count,.timer { color:#d8e8ff; text-shadow:0 1px 5px #102749; }
+.tree-foot { gap:10px; }
+.tree-foot .quiet-btn { font-size:13px; }
+.tree-actions { background:linear-gradient(135deg,#102848eb,#10203def); padding:12px 18px 3px; border-radius:24px; border:1px solid var(--line); }
+.tree-stage { min-height:306px; }
+#pages { display:flex; justify-content:center; align-items:center; gap:14px; font-size:13px; }
+#pages button { font-size:23px; min-height:32px; width:42px; }
+#pages button:disabled { opacity:.35; }
+#ornaments .ornament-inner { border-radius:50%; background:radial-gradient(circle at 35% 25%,#507093,#091933); border:1px solid #ffe7ab; }
+#ornaments svg { padding:1px; }
+#ornaments .ornament-inner { color:#fff3c8; box-shadow:inset 0 1px 4px #ffffff61; }
+#ornaments [data-icon="heart"] .ornament-inner,
+#ornaments [data-icon="bauble"] .ornament-inner { background:linear-gradient(145deg,#ef5a56,#8c1533); }
+#ornaments [data-icon="gift"] .ornament-inner { background:linear-gradient(145deg,#25a783,#084c51); }
+#ornaments [data-icon="star"] .ornament-inner,
+#ornaments [data-icon="bell"] .ornament-inner { background:linear-gradient(145deg,#ffbb4f,#9e4214); }
+#ornaments .cool .ornament-inner { background:linear-gradient(145deg,#569ee0,#203c83); color:#f5ffff; }
+#readModal:not([hidden]) .read-content {animation:appear .6s var(--ease)}
+#ownerLabel {white-space:nowrap}
+#ownerButton {min-width:0}
+#ownerButton[disabled] {opacity:.65}
+.glint {pointer-events:none}
+#createForm .field-head {position:relative}
+@media (max-width:820px) {#createForm #titleCount {top:41px;right:12px}}
+.ornament { width:var(--size); height:var(--size); }
+.ornament:not(.arrive) .ornament-inner svg { transform-origin:50% 4%; animation:rock 4s ease-in-out var(--delay) infinite; }
+.icon-choice[aria-checked="true"] svg { animation:pop .46s var(--ease); }
+.modal-section:not([hidden]),#signatureField,#customDate { animation:appear .36s var(--ease); }
+.success-seal { position:relative; }
+.spark { position:absolute; z-index:8; top:50%; left:50%; pointer-events:none; font-size:16px; font-style:normal; }
+.meteor { position:absolute; z-index:1; width:115px; height:1px; top:6%; right:42%; background:linear-gradient(90deg,#ffe6b5,transparent); animation:shoot 11s linear infinite; opacity:0; }
+.meteor.second { right:7%; top:28%; animation-delay:5s; }
+@keyframes shoot { 0% { transform:rotate(-28deg); } 3% {opacity:.8} 10%,100% { opacity:0; transform:translate(-300px,160px) rotate(-28deg); } }
+@keyframes shine { 0%,76% { transform:translateX(-100%); } 100% { transform:translateX(100%); } }
+@keyframes rock { 0%,100% {transform:rotate(-7deg)} 50% {transform:rotate(7deg)} }
+@keyframes pop { 0% {transform:scale(.8)} 55% {transform:scale(1.17) rotate(9deg)} }
+@keyframes appear { from {opacity:0; transform:translateY(8px)} }
+@media (max-width:1050px) and (min-width:821px) {
+  .home {width:92%;grid-template-columns: minmax(355px, .95fr) minmax(0,1.1fr);column-gap:22px}
+  .home-desc {font-size:13px}
+}
+@media (max-width:820px) {
+  .site-header nav { gap:10px; }
+  .home {padding-top:8px; padding-bottom:calc(20px + var(--safe-bottom))}
+  .home-desc {font-size:13px}
+  .home-art { height:clamp(240px,calc(var(--screen) - 490px),370px); margin:0; }
+  .create-card {padding:22px 25px 16px}
+}
+@media (max-width:520px) {
+  .brand-en {display:none}
+  .site-header nav { gap:7px; }
+  .site-header .quiet-btn {font-size:12px}
+  .site-header .quiet-btn .icon {width:15px;height:15px}
+  .home-art {height:clamp(195px,calc(var(--screen) - 470px),370px)}
+  .home-title {font-size:clamp(25px,7.65vw,36px)}
+  .home-desc {font-size:clamp(11px,3.25vw,14px)}
+  .create-card {padding:17px 18px 13px}
+  #presets {gap:6px}
+  #presets button { min-height:54px; font-size:13px; padding:0; }
+  #presets small {font-size:11px}
+  .tree-foot {gap:6px}
+  .tree-foot .quiet-btn {font-size:12px}
+  .tree-actions {padding:10px 12px 0}
+  .hint {margin-top:9px}
+}
+@media (max-width:360px) {
+  .site-header .quiet-btn .icon {display:none}
+  .home {padding-inline:12px}
+  .tree-foot .icon {display:none}
+  #presets small {font-size:10px}
+  .tree-actions {padding-inline:8px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {animation:none!important; transition:none!important}
+  .enter {opacity:1; transform:none}
+}
+
 </style>
 </head>
 
@@ -2039,7 +2172,7 @@ body[data-view="success"] #sky {
     <symbol id="o-bauble" viewBox="0 0 36 36">
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 2v3M15 8V5h6v3"/>
-        <circle cx="18" cy="20" r="12" fill="#223c50"/>
+        <circle cx="18" cy="20" r="12" fill="#dc3556"/>
         <circle cx="18" cy="20" r="12" fill="currentColor" fill-opacity=".17"/>
         <path d="M6.5 18c4 0 5 4 8 4s4-4 7-4 4 4 8 4M9 25c4 0 5 3 9 3s6-3 9-3M12 15l2-2"/>
         <path d="m20 11 .8 2.2L23 14l-2.2.8L20 17l-.8-2.2L17 14l2.2-.8Z" fill="currentColor" stroke="none"/>
@@ -2049,7 +2182,7 @@ body[data-view="success"] #sky {
     <symbol id="o-star" viewBox="0 0 36 36">
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
         <path d="M18 2v5"/>
-        <path d="m18 5 4.1 8.4 9.3 1.4-6.7 6.5 1.6 9.2-8.3-4.3-8.3 4.3 1.6-9.2-6.7-6.5 9.3-1.4Z" fill="#6e5f47"/>
+        <path d="m18 5 4.1 8.4 9.3 1.4-6.7 6.5 1.6 9.2-8.3-4.3-8.3 4.3 1.6-9.2-6.7-6.5 9.3-1.4Z" fill="#ffb723"/>
         <path d="M18 5v14L4.6 14.8M18 19l13.4-4.2M18 19l8.3 11.5M18 19 9.7 30.5" opacity=".8" stroke-width=".9"/>
       </g>
     </symbol>
@@ -2057,7 +2190,7 @@ body[data-view="success"] #sky {
     <symbol id="o-moon" viewBox="0 0 36 36">
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M14 2v5"/>
-        <path d="M16 6a13 13 0 1 0 14 19A12.3 12.3 0 0 1 16 6Z" fill="#3d566b"/>
+        <path d="M16 6a13 13 0 1 0 14 19A12.3 12.3 0 0 1 16 6Z" fill="#e5a13b"/>
         <path d="M25 7c.3 4.3 1.7 5.7 6 6-4.3.3-5.7 1.7-6 6-.3-4.3-1.7-5.7-6-6 4.3-.3 5.7-1.7 6-6Z" fill="currentColor" fill-opacity=".7"/>
         <path d="M9 20c0 3 2 6 4 7"/>
       </g>
@@ -2066,7 +2199,7 @@ body[data-view="success"] #sky {
     <symbol id="o-bell" viewBox="0 0 36 36">
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="18" cy="6" r="2.5"/>
-        <path d="M10 17a8 8 0 0 1 16 0c0 5 2 7 4 9H6c2-2 4-4 4-9Z" fill="#665a48"/>
+        <path d="M10 17a8 8 0 0 1 16 0c0 5 2 7 4 9H6c2-2 4-4 4-9Z" fill="#ffac29"/>
         <path d="M8 23h20M14 26a4 4 0 0 0 8 0M14 17c0-2 1-4 3-4M18 9c-1-5-10-6-9-1s7 3 9 1c1-5 10-6 9-1s-7 3-9 1Z"/>
       </g>
     </symbol>
@@ -2075,14 +2208,14 @@ body[data-view="success"] #sky {
       <g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 3v30M5 10.5l26 15M5 25.5l26-15"/>
         <path d="m14 7 4 4 4-4M14 29l4-4 4 4M6 16l5.5-1.5L10 9M26 27l-1.5-5.5L30 20M10 27l1.5-5.5L6 20M30 16l-5.5-1.5L26 9"/>
-        <path d="m18 13 4.3 2.5v5L18 23l-4.3-2.5v-5Z" fill="#3d566b"/>
+        <path d="m18 13 4.3 2.5v5L18 23l-4.3-2.5v-5Z" fill="#64bade"/>
       </g>
     </symbol>
 
     <symbol id="o-heart" viewBox="0 0 36 36">
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 3v9"/>
-        <path d="M18 31C12 26 4 21 4 14a7.5 7.5 0 0 1 14-4 7.5 7.5 0 0 1 14 4c0 7-8 12-14 17Z" fill="#735852"/>
+        <path d="M18 31C12 26 4 21 4 14a7.5 7.5 0 0 1 14-4 7.5 7.5 0 0 1 14 4c0 7-8 12-14 17Z" fill="#f84f69"/>
         <path d="M8 15c0-3 2-5 5-5M18 16l1.1 2.9L22 20l-2.9 1.1L18 24l-1.1-2.9L14 20l2.9-1.1Z"/>
       </g>
     </symbol>
@@ -2090,15 +2223,15 @@ body[data-view="success"] #sky {
     <symbol id="o-gift" viewBox="0 0 36 36">
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 2v10M18 12c-1-9-11-9-10-4s7 4 10 4c1-9 11-9 10-4s-7 4-10 4Z"/>
-        <rect x="5" y="12" width="26" height="6" rx="1.5" fill="#625641"/>
-        <path d="M7 18v13h22V18Z" fill="#4b4d47"/>
+        <rect x="5" y="12" width="26" height="6" rx="1.5" fill="#e34942"/>
+        <path d="M7 18v13h22V18Z" fill="#e34942"/>
         <path d="M15 12v19M21 12v19"/>
       </g>
     </symbol>
 
     <symbol id="o-diamond" viewBox="0 0 36 36">
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 2v4M18 6 30 17 18 33 6 17Z" fill="#334d64"/>
+        <path d="M18 2v4M18 6 30 17 18 33 6 17Z" fill="#6bb5e2"/>
         <path d="m18 6 5 11-5 16-5-16ZM6 17h24M18 11v12" stroke-width="1.1"/>
         <path d="M26 4v6M23 7h6"/>
       </g>
@@ -2107,6 +2240,7 @@ body[data-view="success"] #sky {
 </svg>
 
 <div id="sky" aria-hidden="true">
+  <i class="meteor"></i><i class="meteor second"></i>
   <canvas id="landscape"></canvas>
 </div>
 
@@ -2122,6 +2256,15 @@ body[data-view="success"] #sky {
       <span class="brand-en">SEALED TREE</span>
     </a>
 
+    <nav>
+      <button id="music" aria-pressed="false" aria-label="播放音乐">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M8 17V6L20 3V15M8 10L20 7"/><ellipse cx="5" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/>
+        </svg>
+      </button>
+      <button class="quiet-btn" id="libraryButton">
+        <svg class="icon"><use href="#i-sprout"/></svg>我的树
+      </button>
     <button type="button" class="quiet-btn" id="helpButton">
       <svg class="icon" aria-hidden="true">
         <use href="#i-help" xlink:href="#i-help"/>
@@ -2135,6 +2278,7 @@ body[data-view="success"] #sky {
       </svg>
       复制链接
     </button>
+    </nav>
   </header>
 
   <main>
@@ -2142,15 +2286,15 @@ body[data-view="success"] #sky {
     <section class="home" id="homeView">
       <div class="home-intro">
         <div class="eyebrow enter" style="--enter-delay:.06s">
-          A LETTER TO WINTER
+          CHRISTMAS WISHES
         </div>
 
         <h1 class="home-title enter" style="--enter-delay:.13s">
-          把祝福，藏进<span>冬夜</span>
+          把祝福挂上<span>圣诞树</span>
         </h1>
 
         <p class="home-desc enter" style="--enter-delay:.21s">
-          种一棵树，邀请朋友挂上祝福，在约定的时刻一起拆开。
+          邀请朋友挂上留言，等约定的那一刻，一起拆开。
         </p>
       </div>
 
@@ -2166,13 +2310,13 @@ body[data-view="success"] #sky {
       <form class="glass create-card enter" id="createForm" style="--enter-delay:.29s" novalidate>
         <div class="field">
           <div class="field-head">
-            <label for="treeTitle">树名</label>
+            <label for="treeTitle">给树取个名字</label><button type="button" id="signature">＋ 添加署名</button>
             <span class="count-text" id="titleCount">0 / 30</span>
           </div>
           <input
             id="treeTitle"
             type="text"
-            placeholder="给你的圣诞树起个名字"
+            placeholder="比如，小满的圣诞树"
             autocomplete="off"
             aria-describedby="titleValidation"
             required
@@ -2180,7 +2324,7 @@ body[data-view="success"] #sky {
           <span id="titleValidation" class="validation" hidden></span>
         </div>
 
-        <div class="field">
+        <div class="field" id="signatureField" hidden>
           <div class="field-head">
             <label for="ownerName">你的署名<small class="optional">选填</small></label>
           </div>
@@ -2194,14 +2338,19 @@ body[data-view="success"] #sky {
 
         <div class="field">
           <div class="field-head">
-            <label for="unlockAt">解锁时间</label>
-            <small>北京时间 · UTC+8</small>
+            <span>什么时候拆信？</span>
+            <small id="zone"></small>
           </div>
-          <div class="date-wrap">
+          <div id="presets" role="group" aria-label="拆信时间">
+            <button type="button" data-date="eve">平安夜<small>12.24  20:00</small></button>
+            <button type="button" data-date="day">圣诞节<small>12.25  00:00</small></button>
+            <button type="button" data-date="custom"><svg class="icon"><use href="#i-calendar"/></svg>自定义</button>
+          </div>
+          <div class="date-wrap" id="customDate" hidden>
             <input
               id="unlockAt"
               type="datetime-local"
-              value="2026-12-25T00:00"
+              aria-label="自定义拆信时间"
               step="60"
               required
             >
@@ -2218,8 +2367,9 @@ body[data-view="success"] #sky {
           <svg class="icon" aria-hidden="true">
             <use href="#i-sprout" xlink:href="#i-sprout"/>
           </svg>
-          <span>种下我的树</span>
+          <span>种下我的圣诞树</span>
         </button>
+        <p class="hint">无需注册 · 此浏览器会自动记住你的树</p>
       </form>
     </section>
 
@@ -2235,16 +2385,7 @@ body[data-view="success"] #sky {
         <h1>树已种下</h1>
         <p class="success-sub">把链接分享给朋友，等一场冬夜的回信。</p>
 
-        <div class="key-warning">
-          <svg class="icon" aria-hidden="true">
-            <use href="#i-key" xlink:href="#i-key"/>
-          </svg>
-          <div>
-            <strong>Owner Key 只显示这一次，丢了找不回</strong><br>
-            请立即复制并妥善保存，不要分享给其他人。
-          </div>
-        </div>
-
+        <p id="rememberStatus" class="hint" role="status"></p>
         <div class="field">
           <div class="field-head">
             <label for="createdLink">专属分享链接</label>
@@ -2260,9 +2401,12 @@ body[data-view="success"] #sky {
           </div>
         </div>
 
-        <div class="field">
+        <details id="backup">
+          <summary>仅此一次 · 备份换设备用的树主码（可选）</summary>
+          <p class="field-note">此码只在这里显示一次。请和树链接一起私下保管，切勿发给朋友。没有备用码且原浏览器数据丢失时，无法找回管理权限。</p>
+          <div class="field">
           <div class="field-head">
-            <label for="createdKey">Owner Key</label>
+            <label for="createdKey">树主备用码</label>
             <small>仅树主可见</small>
           </div>
           <div class="copy-row">
@@ -2283,6 +2427,7 @@ body[data-view="success"] #sky {
           </div>
         </div>
 
+        </details>
         <button type="button" class="primary" id="goTreeButton">
           去我的树
           <svg class="icon" aria-hidden="true">
@@ -2343,6 +2488,9 @@ body[data-view="success"] #sky {
         ></div>
 
         <div class="tree-actions enter" style="--enter-delay:.24s">
+          <div id="pages" hidden>
+            <button id="prev" aria-label="上一页">‹</button><span id="pageLabel"></span><button id="next" aria-label="下一页">›</button>
+          </div>
           <div class="ornament-count" aria-live="polite">
             已挂上 <strong id="messageCount">0</strong> 份祝福
           </div>
@@ -2368,11 +2516,12 @@ body[data-view="success"] #sky {
               <svg class="icon" aria-hidden="true">
                 <use href="#i-key" xlink:href="#i-key"/>
               </svg>
-              我是树主
+              <span id="ownerLabel">找回树主身份</span>
             </button>
 
             <span class="foot-separator"></span>
 
+            <button class="quiet-btn" type="button" id="plantAnother">我也种一棵</button>
             <button class="quiet-btn" type="button" id="refreshButton">
               <svg class="icon" aria-hidden="true">
                 <use href="#i-refresh" xlink:href="#i-refresh"/>
@@ -2403,6 +2552,11 @@ body[data-view="success"] #sky {
 
     <div class="modal-scroll" id="modalScroll">
 
+      <section class="modal-section" id="libraryModal" hidden>
+        <h2 class="modal-heading">我的树</h2>
+        <p class="modal-sub">在这个浏览器里种下或找回的树。共用设备时，请在管理页退出。</p>
+        <div id="library"></div>
+      </section>
       <!-- 玩法说明 -->
       <section class="modal-section" id="helpModal" hidden>
         <h2 class="modal-heading">关于缄树</h2>
@@ -2413,7 +2567,7 @@ body[data-view="success"] #sky {
             <span>01</span>
             <div>
               <h3>种下一棵树</h3>
-              <p>为树取名，选定解锁时间。创建后请保存唯一的 Owner Key，再把专属链接发给朋友。</p>
+              <p>取个名字，选好拆信时间，把链接发给朋友。用同一个浏览器回来，点「我的树」就能管理。如需换设备，请在建树成功时备份树主码。</p>
             </div>
           </div>
 
@@ -2429,7 +2583,7 @@ body[data-view="success"] #sky {
             <span>03</span>
             <div>
               <h3>等冬夜拆封</h3>
-              <p>到达约定时间，所有持有链接的人都可以阅读祝福。树主凭 Owner Key 可以提前预览、删除留言或调整时间。</p>
+              <p>到达约定时间，所有持有链接的人都可以阅读祝福。树主可以提前预览、删除留言或调整时间。</p>
             </div>
           </div>
         </div>
@@ -2445,6 +2599,20 @@ body[data-view="success"] #sky {
         <p class="modal-sub" id="writeSubtitle"></p>
 
         <form id="messageForm" novalidate>
+          <div class="field">
+            <div class="field-head">
+              <span id="iconLabel">选择一枚挂饰</span>
+              <small id="chosenIconName"></small>
+            </div>
+
+            <div
+              class="icon-choices"
+              id="iconChoices"
+              role="radiogroup"
+              aria-labelledby="iconLabel"
+            ></div>
+          </div>
+
           <div class="field">
             <div class="field-head">
               <label for="nickname">昵称<small class="optional">选填</small></label>
@@ -2478,20 +2646,6 @@ body[data-view="success"] #sky {
             ></textarea>
 
             <span class="validation" id="contentValidation" hidden></span>
-          </div>
-
-          <div class="field">
-            <div class="field-head">
-              <span id="iconLabel">选择一枚挂饰</span>
-              <small id="chosenIconName"></small>
-            </div>
-
-            <div
-              class="icon-choices"
-              id="iconChoices"
-              role="radiogroup"
-              aria-labelledby="iconLabel"
-            ></div>
           </div>
 
           <div class="error-box" id="messageError" role="alert" hidden></div>
@@ -2548,20 +2702,20 @@ body[data-view="success"] #sky {
       <section class="modal-section" id="authModal" hidden>
         <h2 class="modal-heading">我是树主</h2>
         <p class="modal-sub">
-          输入创建时保存的 Owner Key，提前阅读和管理祝福。
+          请用种树时的浏览器打开，或输入建树时备份的树主码（旧版 Owner Key 仍可用）。
         </p>
 
         <form id="authForm" novalidate>
           <div class="field">
             <div class="field-head">
-              <label for="ownerKeyInput">Owner Key</label>
+              <label for="ownerKeyInput">备用码</label>
             </div>
 
             <div class="password-wrap">
               <input
                 id="ownerKeyInput"
                 type="password"
-                placeholder="请输入 Owner Key"
+                placeholder="请输入 备用码"
                 autocapitalize="off"
                 autocomplete="off"
                 spellcheck="false"
@@ -2580,7 +2734,7 @@ body[data-view="success"] #sky {
 
           <label class="check-label">
             <input type="checkbox" id="rememberKey">
-            在这台设备上记住 Owner Key
+            在这个浏览器自动登录
           </label>
 
           <div class="error-box" id="authError" role="alert" hidden></div>
@@ -2641,8 +2795,9 @@ body[data-view="success"] #sky {
 
         <div id="ownerMessageList"></div>
 
+        <button type="button" class="text-btn danger-btn" id="forget">在此浏览器退出这棵树</button>
         <button type="button" class="secondary exit-management" id="exitManagement">
-          退出管理
+          完成
         </button>
       </section>
 
@@ -3080,7 +3235,7 @@ body[data-view="success"] #sky {
           ) {
             message = data.error;
           } else if (response.status === 401) {
-            message = "Owner Key 错误，请检查后重新输入。";
+            message = "备用码 错误，请检查后重新输入。";
           } else if (response.status === 404) {
             message = "未找到这棵树或对应的服务（404），请检查链接后重试。";
           } else if (response.status >= 500) {
@@ -3272,7 +3427,7 @@ body[data-view="success"] #sky {
   });
 
   $("copyCreatedKey").addEventListener("click", () => {
-    copyText($("createdKey").value, "Owner Key");
+    copyText($("createdKey").value, "备用码");
   });
 
   $("selectCopyText").addEventListener("click", () => {
@@ -3331,7 +3486,8 @@ body[data-view="success"] #sky {
 
   function clearOwnerState() {
     if (session) {
-      session.key = "";
+      session.authorized = false;
+      session.key = undefined;
       session.ownerMessages = [];
     }
 
@@ -3554,24 +3710,6 @@ body[data-view="success"] #sky {
      确定性随机算法
      ========================================================= */
 
-  function hashString(value) {
-    let hash = 2166136261;
-    const text = String(value);
-
-    for (let i = 0; i < text.length; i++) {
-      hash ^= text.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-
-    hash ^= hash >>> 16;
-    hash = Math.imul(hash, 0x7feb352d);
-    hash ^= hash >>> 15;
-    hash = Math.imul(hash, 0x846ca68b);
-    hash ^= hash >>> 16;
-
-    return hash >>> 0;
-  }
-
   function randomSeed(seed) {
     let state = seed >>> 0;
 
@@ -3586,24 +3724,6 @@ body[data-view="success"] #sky {
       return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
     };
   }
-
-  // 每枚挂饰的位置只依赖自身 id，与顺序、挂饰数量、刷新时间无关。
-  function ornamentPosition(id) {
-    const random = randomSeed(hashString("sealed-tree:ornament:" + id));
-    const t = Math.sqrt(.018 + random() * .982);
-
-    const x = (random() * 2 - 1) * (4 + t * 148);
-    const y = 72 + t * 351 - Math.pow(Math.abs(x) / 160, 2) * 11;
-
-    return {
-      x: 250 + x,
-      y
-    };
-  }
-
-  /* =========================================================
-     Canvas 冬夜背景
-     ========================================================= */
 
   function canvasContext(canvas, width, height, ratio) {
     canvas.width = Math.max(1, Math.round(width * ratio));
@@ -3639,723 +3759,217 @@ body[data-view="success"] #sky {
     ctx.restore();
   }
 
+  // Snowy village. Static layers are rasterized only at startup and on resize.
   function paintLandscape() {
-    const canvas = $("landscape");
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    const ratio = Math.min(
-      window.devicePixelRatio || 1,
-      lowPower ? 1.1 : 1.6
-    );
-
-    const ctx = canvasContext(canvas, width, height, ratio);
-
-    if (!ctx) return;
-
-    const random = randomSeed(1272512);
-
-    const quantity = Math.min(
-      1200,
-      Math.floor(width * height / 1850)
-    );
-
-    // 星尘
-    for (let i = 0; i < quantity; i++) {
-      const x = random() * width;
-      const y = random() * height * .9;
-      const size = .3 + Math.pow(random(), 4) * 1.2;
-
-      ctx.fillStyle = "rgba(201,224,242," +
-        (.13 + random() * .48) + ")";
-
-      ctx.beginPath();
-      ctx.arc(x, y, size, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (size > 1.34) {
-        ellipseGlow(ctx, x, y, 7, 7, "164,203,233", .21);
+    const w = innerWidth, h = innerHeight;
+    const c = canvasContext($("landscape"), w, h, Math.min(devicePixelRatio || 1, 1.65));
+    if (!c) return;
+    const rand = randomSeed(1025);
+    const sky = c.createLinearGradient(0,0,0,h);
+    ["#061331","#102953","#245084","#728eb8","#a6c0db"].forEach((s,i)=>sky.addColorStop(i/4,s));
+    c.fillStyle = sky;
+    c.fillRect(0,0,w,h);
+    ellipseGlow(c,w*.68,h*.48,w*.56,h*.69,"54,133,180",.33);
+    ellipseGlow(c,w*.24,h*.5,w*.44,h*.92,"3,13,45",.59);
+    const disk = (x,y,r,color) => {
+      c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=color; c.fill();
+    };
+    for(let i=0;i<w*h/2700;i++) {
+      const x=rand()*w,y=rand()*h*.82,r=rand();
+      disk(x,y,r*1.1,"rgba(227,246,255,"+(rand()*.65+.22)+")");
+      if(r>.95) {
+        ellipseGlow(c,x,y,11,11,"201,226,255",.38);
+        c.fillStyle="#ffedbb";
+        c.fillRect(x-.6,y-4,1.2,8); c.fillRect(x-3,y-.6,6,1.2);
       }
     }
-
-    // 山雾
-    ellipseGlow(
-      ctx,
-      width * .18,
-      height * .74,
-      width * .59,
-      height * .12,
-      "114,149,175",
-      .065
-    );
-
-    ellipseGlow(
-      ctx,
-      width * .87,
-      height * .69,
-      width * .55,
-      height * .14,
-      "134,161,181",
-      .05
-    );
-
-    function horizon(x, layer) {
-      const edge = Math.pow(
-        Math.abs(x / width - .5) * 2,
-        1.7
-      );
-
-      return (
-        height * (.865 + layer * .045) -
-        edge * Math.min(height * .11, 104) +
-        Math.sin(x * .006 + layer * 1.2) * 14 +
-        Math.sin(x * .012 + layer * 2) * 8 +
-        Math.sin(x * .025 + 2.1) * 3
-      );
+    const phone=w<=820;
+    const mx=w*.885, my=phone ? Math.max(180, h*.249) : h*.195, radius=phone?15:28;
+    ellipseGlow(c,mx,my,radius*4,radius*4,"255,218,158",.25);
+    c.save(); c.translate(mx,my); c.rotate(-.4); c.scale(radius,radius);
+    c.fillStyle="#ffeac0"; c.fill(new Path2D("M.3 -1 A1.02 1.02 0 1 0 1 .48 A.98 .98 0 0 1 .3 -1"));
+    c.restore();
+    function pine(x,y,size,col) {
+      c.fillStyle=col;
+      c.beginPath();
+      c.moveTo(x,y-size);
+      for(let s=1;s<=4;s++) {
+        c.lineTo(x+size*(.04+s*.039),y-size*(1-s*.25));
+        if(s<4) c.lineTo(x+size*s*.025,y-size*(1.08-s*.25));
+      }
+      for(let s=4;s>=1;s--) {
+        if(s<4) c.lineTo(x-size*s*.025,y-size*(1.08-s*.25));
+        c.lineTo(x-size*(.04+s*.039),y-size*(1-s*.25));
+      }
+      c.fill();
     }
-
-    function pine(x, y, h, color) {
-      const treeWidth = h * (.135 + random() * .09);
-
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(x, y - h);
-
-      const levels = 8;
-
-      for (let k = 1; k <= levels; k++) {
-        const fraction = k / levels;
-        const yy = y - h + h * fraction;
-        const spread = treeWidth * fraction * (.82 + random() * .3);
-
-        ctx.lineTo(x - spread, yy);
-        ctx.lineTo(x - spread * .45, yy - h * .03);
+    function cabin(x,y,s,wall) {
+      c.save(); c.translate(x,y); c.scale(s,s);
+      c.fillStyle=wall;
+      c.fillRect(-24,-24,48,26); c.fillRect(12,-43,6,20);
+      c.fill(new Path2D("M-30 -20 L0 -44 30 -20Z"));
+      c.fillStyle="#d6e7ff";
+      c.fill(new Path2D("M-32 -20 L-1 -48 32 -20 26 -19 0 -41 -27 -19Z"));
+      for(const [a,b] of [[-13,-13],[12,-13],[0,-29]]) {
+        ellipseGlow(c,a,b,14,14,"255,166,74",.48);
+        c.fillStyle="#ffd483"; c.fillRect(a-3,b-4,6,9);
+        c.fillStyle=wall; c.fillRect(a-.4,b-4,.8,9); c.fillRect(a-3,b,6,.8);
       }
-
-      ctx.lineTo(x, y + 3);
-
-      for (let k = levels; k >= 1; k--) {
-        const fraction = k / levels;
-        const yy = y - h + h * fraction;
-        const spread = treeWidth * fraction * (.82 + random() * .3);
-
-        ctx.lineTo(x + spread, yy);
-        ctx.lineTo(x + spread * .38, yy - h * .12);
-      }
-
-      ctx.closePath();
-      ctx.fill();
+      c.restore();
     }
-
-    // 由远及近的四层松林
-    const colors = [
-      "#1b3040",
-      "#142737",
-      "#0e1d2b",
-      "#091620"
-    ];
-
-    for (let layer = 0; layer < 4; layer++) {
-      ctx.save();
-
-      ctx.globalAlpha = .46 + layer * .11;
-      ctx.fillStyle = colors[layer];
-
-      ctx.beginPath();
-      ctx.moveTo(-4, height + 10);
-
-      for (let x = -4; x <= width + 8; x += 4) {
-        ctx.lineTo(x, horizon(x, layer) + random() * 3);
+    for(let layer=0;layer<4;layer++) {
+      const base = phone ? .53 : .825;
+      const ground = x=>h*(base+layer*(phone?.065:.047)+.034*Math.sin(x/w*7+layer*2)-.042*Math.cos(x/w*6));
+      const color=["#42668c","#294d76","#16375f","#0c2447"][layer];
+      for(let x=-10;x<w+10;x+=3+rand()*8) {
+        const height= (14+rand()*48)*(1+layer*.45)*(phone?.54:1);
+        if(layer<2 || x<w*.13 || x>w*.9) pine(x,ground(x)+10,height,color);
       }
-
-      ctx.lineTo(width + 10, height + 10);
-      ctx.closePath();
-      ctx.fill();
-
-      for (let x = -10; x < width + 20;) {
-        const y = horizon(x, layer);
-        const edge = Math.abs(x / width - .5) * 2;
-
-        const h = (
-          9 + random() * (18 + layer * 11)
-        ) * (.6 + edge * .9);
-
-        pine(x, y + 5, h, colors[layer]);
-
-        x += 3 + random() * (5 + layer * 4);
+      if(layer===1) {
+        for(const [x,s] of [[.016,.7],[.088,1.1],[.154,.54],[.414,.54],[.445,.8],[.858,.76],[.916,1.1],[.973,.6]]) {
+          if(phone && x>.18 && x<.82) continue;
+          cabin(w*x,ground(w*x)+3,s*(phone?.54:1),color);
+        }
       }
-
-      ctx.restore();
-
-      if (layer < 3) {
-        ellipseGlow(
-          ctx,
-          width * .5,
-          height * (.84 + layer * .055),
-          width * .8,
-          55,
-          "111,147,171",
-          .05
-        );
-      }
+      c.beginPath(); c.moveTo(-5,h);
+      for(let x=-5;x<=w+6;x+=4) c.lineTo(x,ground(x));
+      c.lineTo(w+5,h); c.closePath();
+      const grad=c.createLinearGradient(0,h*(base+layer*.04-.06),0,h);
+      grad.addColorStop(0,["#759ac3","#88a8d5","#4c72a3","#345480"][layer]);
+      grad.addColorStop(1,"#081d42");
+      c.fillStyle=grad; c.fill();
     }
-
-    const shade = ctx.createLinearGradient(
-      0,
-      height * .72,
-      0,
-      height
-    );
-
-    shade.addColorStop(0, "rgba(5,13,22,0)");
-    shade.addColorStop(1, "rgba(4,12,20,.35)");
-
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, width, height);
+    const fade=c.createLinearGradient(0,h*.75,0,h);
+    fade.addColorStop(0,"#04143200"); fade.addColorStop(1,"#03112acc");
+    c.fillStyle=fade; c.fillRect(0,0,w,h);
   }
-
-  /* =========================================================
-     Canvas 冬夜光点树
-     ========================================================= */
 
   function paintTree() {
-    const canvas = $("treeCanvas");
-
-    const ratio = lowPower
-      ? 1.65
-      : Math.min(2.7, Math.max(2, window.devicePixelRatio || 1));
-
-    const ctx = canvasContext(canvas, 500, 520, ratio);
-
-    if (!ctx) return;
-
-    const random = randomSeed(20261225);
-    const TAU = Math.PI * 2;
-    const lights = [];
-    const twinkles = [];
-
-    const palette = [
-      "170,205,227",
-      "212,232,244",
-      "131,176,206",
-      "247,247,235",
-      "252,218,159",
-      "230,188,121"
-    ];
-
-    function dot(x, y, radius, color, opacity) {
-      if (radius <= 0) return;
-
-      ctx.fillStyle = "rgba(" + color + "," + opacity + ")";
-
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, TAU);
-      ctx.fill();
-    }
-
-    function sparkle(x, y, radius, color, opacity) {
-      ctx.save();
-      ctx.translate(x, y);
-
-      ctx.fillStyle = "rgba(" + color + "," + opacity + ")";
-
-      ctx.beginPath();
-
-      ctx.moveTo(0, -radius);
-
-      ctx.quadraticCurveTo(
-        radius * .065,
-        -radius * .08,
-        radius * .74,
-        0
-      );
-
-      ctx.quadraticCurveTo(
-        radius * .065,
-        radius * .08,
-        0,
-        radius
-      );
-
-      ctx.quadraticCurveTo(
-        -radius * .065,
-        radius * .08,
-        -radius * .74,
-        0
-      );
-
-      ctx.quadraticCurveTo(
-        -radius * .065,
-        -radius * .08,
-        0,
-        -radius
-      );
-
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 树冠雾光和雪地反光
-    ellipseGlow(ctx, 250, 271, 214, 235, "115,177,214", .11);
-    ellipseGlow(ctx, 250, 335, 204, 144, "148,192,219", .10);
-    ellipseGlow(ctx, 250, 463, 218, 37, "139,183,210", .23);
-    ellipseGlow(ctx, 250, 470, 146, 17, "210,223,224", .13);
-    ellipseGlow(ctx, 250, 467, 90, 20, "240,209,155", .1);
-
-    ctx.lineWidth = .55;
-
-    for (let i = 0; i < 5; i++) {
-      ctx.strokeStyle = "rgba(185,211,230," +
-        (.06 + random() * .13) + ")";
-
-      ctx.beginPath();
-
-      ctx.ellipse(
-        250,
-        465 + i * 2,
-        110 + i * 22,
-        10 + i * 3,
-        -.02,
-        .15 + random(),
-        Math.PI * (1.55 + random() * .35)
-      );
-
-      ctx.stroke();
-    }
-
-    // 雪地细粒
-    for (let i = 0; i < 1150; i++) {
-      const angle = random() * TAU;
-      const radius = Math.sqrt(random());
-
-      const x = 250 + Math.cos(angle) * radius * 207;
-      const y = 466 + Math.sin(angle) * radius * 28 + random() * 4;
-
-      dot(
-        x,
-        y,
-        .18 + random() * .68,
-        random() < .14 ? palette[4] : palette[1],
-        .08 + random() * .44
-      );
-    }
-
-    // 半透明树干
-    const trunk = ctx.createLinearGradient(250, 320, 250, 468);
-
-    trunk.addColorStop(0, "rgba(150,184,203,.04)");
-    trunk.addColorStop(1, "rgba(222,195,149,.38)");
-
-    ctx.lineCap = "round";
-
-    for (let i = 0; i < 50; i++) {
-      const x = 250 + (random() - .5) * 18;
-
-      ctx.strokeStyle = trunk;
-      ctx.lineWidth = .35 + random() * .9;
-
-      ctx.beginPath();
-
-      ctx.moveTo(
-        250 + (random() - .5) * 25,
-        313 + random() * 68
-      );
-
-      ctx.quadraticCurveTo(
-        x + (random() - .5) * 13,
-        423,
-        x,
-        461 + random() * 7
-      );
-
-      ctx.stroke();
-    }
-
-    // 树冠边缘漂浮的星尘
-    for (let i = 0; i < 650; i++) {
-      const t = random();
-      const angle = random() * TAU;
-      const radius = (35 + t * 189) * (.7 + random() * .42);
-
-      const x = 250 + Math.cos(angle) * radius;
-      const y = 66 + t * 372 + Math.sin(angle) * 24;
-
-      const color = random() < .19 ? palette[4] : palette[0];
-
-      dot(
-        x,
-        y,
-        .22 + Math.pow(random(), 3) * 1.07,
-        color,
-        .1 + random() * .4
-      );
-    }
-
-    // 24 层树枝，每层根据前后深度分布松针和霜光。
-    for (let k = 0; k < 24; k++) {
-      const t = k / 23;
-      const originY = 51 + t * 344;
-      const radius = 7 + t * 183;
-      const count = Math.round(13 + t * 21);
-      const branches = [];
-
-      for (let j = 0; j < count; j++) {
-        const angle =
-          (j + random() * .74) / count * TAU + k * 1.91;
-
-        const depth = Math.cos(angle);
-
-        const dx = Math.sin(angle) * radius *
-          (.8 + random() * .23);
-
-        const dy = (16 + t * 53) *
-          (.8 + depth * .28 + random() * .31);
-
-        branches.push({
-          depth,
-          dx,
-          dy,
-          sy: originY + (random() - .5) * (6 + t * 9),
-          sx: 250 + (random() - .5) * 7,
-          lift: (1 + random() * 12) * (.3 + t * .7)
-        });
-      }
-
-      branches.sort((a, b) => a.depth - b.depth);
-
-      for (const branch of branches) {
-        const { depth, dx, dy, sy, sx, lift } = branch;
-
-        const brightness = .38 + (depth + 1) * .30;
-
-        const curve = u => ({
-          x: sx + dx * u + Math.sin(u * 3.2) * dx * .025,
-          y: sy + dy * (1 - Math.pow(1 - u, 1.45)) -
-            lift * Math.pow(u, 5)
-        });
-
-        const end = curve(1);
-
-        ctx.strokeStyle = "rgba(119,170,198," +
-          (.055 + brightness * .11) + ")";
-
-        ctx.lineWidth = .42 + random() * .65;
-
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-
-        ctx.quadraticCurveTo(
-          sx + dx * .47,
-          sy + dy * .88,
-          end.x,
-          end.y
-        );
-
-        ctx.stroke();
-
-        const needles = Math.round(13 + t * 23);
-
-        for (let j = 0; j < needles; j++) {
-          const u = random();
-          const point = curve(u);
-          const side = random() < .5 ? -1 : 1;
-
-          const needleLength =
-            (2 + random() * (4 + t * 9)) * (1 - u * .42);
-
-          const nx = point.x +
-            side * needleLength * (.5 + random() * .65);
-
-          const ny = point.y +
-            needleLength * (.15 + random() * .83) - 1;
-
-          ctx.strokeStyle = "rgba(137,188,215," +
-            (.055 + random() * .17 * brightness) + ")";
-
-          ctx.lineWidth = .3 + random() * .43;
-
-          ctx.beginPath();
-          ctx.moveTo(point.x, point.y);
-          ctx.lineTo(nx, ny);
-          ctx.stroke();
-
-          const color = random() < .06
-            ? palette[4]
-            : palette[Math.floor(random() * 4)];
-
-          const pointSize =
-            .19 + Math.pow(random(), 2.7) *
-            (1.05 + brightness * .33);
-
-          dot(
-            nx,
-            ny,
-            pointSize,
-            color,
-            (.18 + random() * .65) * brightness
-          );
-
-          if (random() < .22) {
-            dot(
-              point.x + (random() - .5) * 4,
-              point.y,
-              .23 + random() * .65,
-              palette[1],
-              .3 + random() * .5
-            );
-          }
-
-          if (random() < .023 && brightness > .55) {
-            lights.push([
-              nx,
-              ny,
-              1 + random() * 1.05,
-              color,
-              .65 + random() * .3
-            ]);
-          }
+    const c=canvasContext($("treeCanvas"),500,520,lowPower?1.65:2.7);
+    if(!c) return;
+    const rand=randomSeed(2412);
+    const tau=2*Math.PI;
+    const path=(p,col,stroke=0)=>{
+      const shape=new Path2D(p);
+      if(stroke) { c.strokeStyle=col; c.lineWidth=stroke; c.stroke(shape); }
+      else { c.fillStyle=col; c.fill(shape); }
+    };
+    const oval=(x,y,rx,ry,col)=>{
+      c.beginPath(); c.ellipse(x,y,rx,ry,0,0,tau); c.fillStyle=col; c.fill();
+    };
+    c.lineCap="round"; c.lineJoin="round";
+    ellipseGlow(c,250,290,235,235,"55,211,205",.16);
+    ellipseGlow(c,250,465,245,50,"175,224,255",.55);
+    oval(250,466,187,19,"#a8ccec");
+    oval(239,462,178,15,"#e0f4ff");
+    oval(254,462,154,11,"#7197bc");
+    c.fillStyle="#512f33"; c.fillRect(230,391,40,69);
+    c.fillStyle="#96533a"; c.fillRect(237,391,10,67);
+    // Layered, curved boughs. Each scallop carries its own snow cap.
+    for(let level=5;level>=0;level--){
+      const width=48+level*27.7, bottom=132+level*62, depth=80+level*17;
+      c.save(); c.translate(250,bottom);
+      const grad=c.createLinearGradient(0,-depth,0,13);
+      grad.addColorStop(0,"#092c42"); grad.addColorStop(.54,"#085454");grad.addColorStop(1,"#062e3d");
+      c.beginPath(); c.moveTo(0,-depth);
+      c.quadraticCurveTo(width*.7,-49,width,-14);
+      c.quadraticCurveTo(0,38,-width,-14);
+      c.quadraticCurveTo(-width*.7,-49,0,-depth); c.fillStyle=grad;c.fill();
+      const n=2+level;
+      for(let i=n;i>=0;i--) for(const dir of i?[1,-1]:[1]) {
+        const t=i/n;
+        const bw=(width/(n+.6))*(.92+rand()*.32);
+        c.save(); c.translate(dir*(width-bw*.68)*t,9-31*t*t+rand()*6);
+        c.scale(dir*bw/25,1); c.rotate(-t*.56);
+        const leaf="M-23 -11 Q-13 -27 0 -68 Q10 -32 27 -14 Q23 -13 19 -13 Q24 -6 29 -4 Q15 2 8 -2 Q6 4 1 8 Q-5 6 -10 0 Q-20 4 -28 -2 L-16 -13 Z";
+        const g=c.createLinearGradient(-10,-55,8,8);
+        g.addColorStop(0,"#063449"); g.addColorStop(.67,i%2?"#127066":"#10645e");g.addColorStop(1,"#228578");
+        path(leaf,"#052838",4);path(leaf,g);
+        for(let j=0;j<18;j++) {
+          const dx=rand()*38-19, dy=-rand()*22-10;
+          c.strokeStyle=j%3?"#60c3a157":"#07374870";c.lineWidth=.7+rand()*1.2;
+          c.beginPath();c.moveTo(dx*.55,dy-8); c.quadraticCurveTo(dx*.75,dy,dx,dy+rand()*5);c.stroke();
         }
-
-        if (random() < .8) {
-          dot(
-            end.x,
-            end.y,
-            .65 + random() * .9,
-            palette[1],
-            .5 + random() * .45
-          );
+        if(i===n||rand()>.34){
+          const ice="M-28 -3 Q-23 -10 -17 -10 Q-13 -16 -5 -12 Q0 -17 7 -11 Q14 -12 18 -8 Q26 -9 29 -4 Q23 1 12 -1 Q9 3 5 2 Q-1 10 -8 1 Q-13 4 -17 0 Q-25 1 -28 -3Z";
+          path(ice,"#96c3d6");c.translate(0,-3);path(ice,"#f1fbfa");
         }
+        c.restore();
       }
+      c.restore();
     }
-
-    // 树冠内部霜光
-    for (let i = 0; i < 3600; i++) {
-      const t = Math.sqrt(random());
-      const width = 4 + t * 171;
-
-      const x = 250 + (random() * 2 - 1) * width;
-      const y = 56 + t * 375 + random() * 16;
-
-      const warm = random() < .14;
-
-      const color = warm
-        ? palette[4]
-        : palette[Math.floor(random() * 4)];
-
-      const radius = .16 + Math.pow(random(), 3.4) * 1.36;
-
-      dot(
-        x,
-        y,
-        radius,
-        color,
-        .12 + random() * .67
-      );
-
-      if (random() < .023) {
-        lights.push([
-          x,
-          y,
-          1.15 + random(),
-          color,
-          .8
-        ]);
-      }
-    }
-
-    // 绕树的香槟金光带
-    function ribbon(t, offset) {
-      const angle = t * TAU * 4.26 + .31;
-      const radius = 7 + t * 178;
-
-      return {
-        x: 250 + Math.sin(angle) * radius,
-        y: 59 + t * 369 +
-          Math.cos(angle) * (5 + t * 17) + offset,
-        z: Math.cos(angle)
-      };
-    }
-
-    for (let j = 0; j < 3; j++) {
-      let previous = ribbon(0, j);
-
-      for (let i = 1; i <= 630; i++) {
-        const t = i / 630;
-
-        const point = ribbon(
-          t,
-          Math.sin(t * 39 + j * 2) * (1 + j * 1.2)
-        );
-
-        const alpha = Math.max(
-          .015,
-          (point.z + .28) * (.34 - j * .075)
-        );
-
-        ctx.strokeStyle = "rgba(247,211,153," + alpha + ")";
-        ctx.lineWidth = j === 0 ? .82 : .48;
-
-        ctx.beginPath();
-        ctx.moveTo(previous.x, previous.y);
-        ctx.lineTo(point.x, point.y);
-        ctx.stroke();
-
-        previous = point;
-      }
-    }
-
-    for (let i = 0; i < 2700; i++) {
-      const t = random();
-      const point = ribbon(t, 0);
-
-      const depth = Math.max(.045, (point.z + .48) / 1.48);
-
-      if (random() > depth + .12) continue;
-
-      const blur = (random() - .5) *
-        (random() < .86 ? 6 : 18);
-
-      const x = point.x + (random() - .5) * 4.8;
-      const y = point.y + blur;
-      const radius = .27 + Math.pow(random(), 2.3) * 1.4;
-
-      dot(
-        x,
-        y,
-        radius,
-        random() < .63 ? "255,227,176" : "232,190,121",
-        (.35 + random() * .63) * depth
-      );
-
-      if (random() < .075 && point.z > -.07) {
-        lights.push([
-          x,
-          y,
-          1.1 + random() * 1.2,
-          "255,217,150",
-          .9
-        ]);
-      }
-    }
-
-    // 发光点
-    for (const light of lights) {
-      const [x, y, radius, color, opacity] = light;
-
-      ellipseGlow(
-        ctx,
-        x,
-        y,
-        radius * 4.4,
-        radius * 4.4,
-        color,
-        .16
-      );
-
-      dot(x, y, radius * .72, color, opacity);
-
-      if (random() < .15) {
-        sparkle(
-          x,
-          y,
-          2.6 + random() * 3.8,
-          color,
-          .7
-        );
-
-        twinkles.push({
-          x,
-          y,
-          gold:
-            color === palette[4] ||
-            color.indexOf("255,217") === 0
-        });
-      }
-    }
-
-    // 树顶星冠
-    ellipseGlow(ctx, 250, 44, 57, 57, "249,211,143", .23);
-    ellipseGlow(ctx, 250, 44, 24, 24, "255,223,168", .42);
-
-    ctx.save();
-    ctx.translate(250, 44);
-
-    for (let i = 0; i < 8; i++) {
-      const angle = i * Math.PI / 4;
-
-      const radius = i % 2
-        ? 13
-        : (i % 4 === 0 ? 29 : 23);
-
-      const x = Math.sin(angle) * radius;
-      const y = -Math.cos(angle) * radius;
-
-      const gradient = ctx.createLinearGradient(0, 0, x, y);
-
-      gradient.addColorStop(0, "rgba(255,244,203,.98)");
-      gradient.addColorStop(.45, "rgba(255,221,159,.8)");
-      gradient.addColorStop(1, "rgba(255,218,148,.05)");
-
-      ctx.strokeStyle = gradient;
-      ctx.lineWidth = i % 2 ? .85 : 1.25;
-
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(x, y);
-      ctx.stroke();
-    }
-
-    ctx.restore();
-
-    sparkle(250, 44, 22, "255,226,169", .96);
-    sparkle(250, 44, 12, "255,250,229", 1);
-    dot(250, 44, 2.7, "255,250,229", 1);
-
-    for (let i = 0; i < 37; i++) {
-      const angle = random() * TAU;
-      const radius = 13 + random() * 39;
-
-      dot(
-        250 + Math.cos(angle) * radius,
-        44 + Math.sin(angle) * radius * .73,
-        .25 + random() * .68,
-        palette[4],
-        .2 + random() * .58
-      );
-    }
-
-    // 少量 CSS 闪烁层，避免每帧重绘整棵树。
+    // Golden festoons and small glass lights.
     empty($("glints"));
-
-    const total = Math.min(
-      twinkles.length,
-      lowPower ? 13 : 29
-    );
-
-    for (let i = 0; i < total; i++) {
-      const index = Math.floor(i * twinkles.length / total);
-      const point = twinkles[index];
-
-      const node = el(
-        "i",
-        "glint" + (point.gold ? " gold" : "")
-      );
-
-      node.style.left = point.x / 5 + "%";
-      node.style.top = point.y / 5.2 + "%";
-      node.style.animationDelay = -random() * 6 + "s";
-      node.style.animationDuration = 3.4 + random() * 4.5 + "s";
-
-      $("glints").appendChild(node);
+    for(let row=0;row<5;row++) {
+      const w=55+row*27;
+      const pos=t=>[250+w*t,133+row*62+22*(1-t*t)+t*(row%2?-12:12)];
+      c.beginPath();
+      for(let j=0;j<=60;j++) c.lineTo(...pos(j/30-1));
+      c.strokeStyle="#be8239"; c.lineWidth=2; c.stroke();
+      const steps=8+row*4;
+      for(let j=0;j<=steps;j++){
+        const [x,y]=pos(j*2/steps-1);
+        ellipseGlow(c,x,y,13,13,"255,174,35",.82);
+        oval(x,y,3,3,"#ffc04d");oval(x,y-1,1.9,2.1,"#fffee0");
+        if(j%(lowPower?7:3)===0){
+          const dot=el("i","glint gold");
+          dot.style.cssText="left:"+x/5+"%;top:"+y/5.2+"%;animation-delay:-"+rand()*4+"s";
+          $("glints").appendChild(dot);
+        }
+      }
     }
-
-    const crown = el("i", "glint gold crown");
-
-    crown.style.left = "50%";
-    crown.style.top = 44 / 5.2 + "%";
-
-    $("glints").appendChild(crown);
+    for(let i=0;i<115;i++){
+      const t=Math.sqrt(rand()),x=250+(rand()-.5)*312*t,y=86+334*t;
+      oval(x,y,1.25,1.25,i%3?"#ffdfa1":"#f6ffff");
+    }
+    function ball(x,y,r,gold){
+      c.fillStyle="#ffd486"; c.fillRect(x-r*.28,y-r-2,r*.56,4);
+      const shade=c.createRadialGradient(x-r*.4,y-r*.5,1,x,y,r);
+      shade.addColorStop(0,gold?"#fffab5":"#ff8c74");shade.addColorStop(.56,gold?"#ffb02b":"#f0373a");shade.addColorStop(1,gold?"#b86513":"#8c122b");
+      oval(x,y,r,r,shade); oval(x-r*.33,y-r*.42,r*.22,r*.17,"#fff8d9");
+    }
+    [[249,100,8],[218,127,6],[283,138,9],[238,184,10],[300,178,6],[196,204,8],[276,233,9],[215,247,7],[331,245,10],[165,271,9],[238,302,10],[310,301,7],[358,320,9],[195,332,8],[133,342,9],[159,390,10],[213,403,7],[279,378,10],[329,402,8],[389,395,10],[250,427,7]].forEach(([x,y,r],i)=>ball(x,y,r,i%3===1));
+    function bow(x,y,s,a) {
+      c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);
+      for(const d of [-1,1]){
+        c.save();c.scale(d,1);
+        path("M0 1 Q6 16 17 23L15 14L24 16Q12 9 6 -3Z","#bc1635");
+        path("M0 0 Q25 -26 22 -2 Q25 13 1 4Z","#f43e42");
+        path("M0 1 Q22 -7 18 3 Q16 7 0 1","#a71034");
+        path("M3 -1 Q18 -15 19 -8","#ff8270",2);
+        c.restore();
+      }
+      oval(0,0,5,6,"#ff5144");c.restore();
+    }
+    bow(269,185,.81,.23);bow(191,285,.93,-.28);bow(320,348,1,.23);
+    function parcel(x,y,w,h,wrap,ribbon,a) {
+      c.save();c.translate(x,y);c.rotate(a);
+      c.fillStyle=wrap;c.fillRect(-w/2,-h,w,h);
+      c.fillStyle="#00142f40";c.fillRect(-w/2,-h,w,h*.3);c.fillRect(w*.28,-h,w*.22,h);
+      c.fillStyle=wrap;c.fillRect(-w*.55,-h,w*1.1,h*.23);
+      c.fillStyle=ribbon;c.fillRect(-w*.13,-h,w*.22,h);
+      c.translate(0,-h);c.scale(w/60,w/60);
+      path("M0 0C-30 -2 -17 -23 0 0C28 -3 19 -24 0 0",ribbon,4);
+      c.restore();
+    }
+    parcel(124,463,53,50,"#e7353d","#ffcf65",-.12);
+    parcel(166,477,46,34,"#ffd279","#de3542",.07);
+    parcel(345,468,56,54,"#ffbc4b","#c32135",.08);
+    parcel(391,468,40,32,"#68b9b2","#fff3ce",.16);
+    parcel(311,477,44,34,"#cf2340","#ffe7ad",-.08);
+    // Faceted tree topper.
+    ellipseGlow(c,250,44,64,44,"255,188,51",.55);
+    const point=i=>[250+Math.sin(i*tau/10)*(i%2?15:31),44-Math.cos(i*tau/10)*(i%2?15:31)];
+    for(let i=0;i<10;i++) {
+      c.beginPath(); c.moveTo(250,44); c.lineTo(...point(i)); c.lineTo(...point(i+1)); c.closePath();
+      c.fillStyle=i%2?"#fff4a0":"#ffb325"; c.strokeStyle=c.fillStyle;c.stroke(); c.fill();
+    }
+    const crown=el("i","glint gold crown");
+    crown.style.cssText="left:50%;top:8.46%";$("glints").appendChild(crown);
   }
+
+
+
 
   function fitArt() {
     const art = $("treeArt");
@@ -4378,21 +3992,7 @@ body[data-view="success"] #sky {
       session.data &&
       host === $("treeStage")
     ) {
-      const count = session.data.ornaments.length;
-
-      const base = Math.min(
-        35,
-        Math.max(23, width * .079)
-      );
-
-      const size = count > 110
-        ? Math.max(14, base * .56)
-        : count > 55
-          ? Math.max(17, base * .7)
-          : count > 25
-            ? Math.max(19, base * .84)
-            : base;
-
+      const size = Math.max(28, Math.min(50, width * .104));
       $("ornaments").style.setProperty(
         "--ornament-size",
         size + "px"
@@ -4666,6 +4266,7 @@ body[data-view="success"] #sky {
     }
 
     const title = $("treeTitle").value.trim();
+    if (charLength($("ownerName").value.trim()) > 30) return toast("署名不能超过 30 字");
     const ownerName = $("ownerName").value.trim();
     const unlockAt = parseShanghai($("unlockAt").value);
 
@@ -4696,6 +4297,8 @@ body[data-view="success"] #sky {
       "正在种下…"
     );
 
+    $("signature").disabled = true;
+    for (const button of $("presets").children) button.disabled = true;
     $("treeTitle").disabled = true;
     $("ownerName").disabled = true;
     $("unlockAt").disabled = true;
@@ -4726,7 +4329,7 @@ body[data-view="success"] #sky {
         !data.shareUrl.trim()
       ) {
         throw new APIError(
-          "创建响应不完整，未能取得分享链接或 Owner Key，请联系服务管理员或重试。"
+          "创建响应不完整，未能取得分享链接或备用码，请联系服务管理员或重试。"
         );
       }
 
@@ -4745,10 +4348,25 @@ body[data-view="success"] #sky {
         throw new APIError("服务器返回的分享链接无效，请重试。");
       }
 
+      const indexed = indexTree(data.treeId, title);
+      let remembered = false;
+      try { remembered = await bindBrowser(data.treeId); } catch {}
+      if (!remembered) temporaryKeys.set(data.treeId, data.ownerKey);
+      if (version !== routeVersion) return;
+      $("backup").open = !remembered || !indexed;
+      $("rememberStatus").textContent = remembered && indexed
+        ? "已自动登录。下次用这个浏览器打开「我的树」即可管理。"
+        : "浏览器未能完整保存身份。离开前请备份树主码和链接。";
+
       createdTree = {
         id: String(data.treeId)
       };
 
+      $("treeTitle").value = "";
+      $("ownerName").value = "";
+      $("signatureField").hidden = true;
+      $("signature").textContent = "＋ 添加署名";
+      chooseDate("eve");
       $("createdLink").value = url.href;
       $("createdKey").value = data.ownerKey;
 
@@ -4756,6 +4374,7 @@ body[data-view="success"] #sky {
       $("successView").hidden = false;
 
       document.body.dataset.view = "success";
+      shower(document.querySelector(".success-seal"));
       document.title = "树已种下 · 缄树";
 
       window.scrollTo(0, 0);
@@ -4773,6 +4392,8 @@ body[data-view="success"] #sky {
 
         busyButton($("createButton"), false);
 
+        $("signature").disabled = false;
+        for (const button of $("presets").children) button.disabled = false;
         $("treeTitle").disabled = false;
         $("ownerName").disabled = false;
         $("unlockAt").disabled = false;
@@ -4938,7 +4559,7 @@ body[data-view="success"] #sky {
       ? "这棵树已经开启，挂上后所有持链接的人都能读到。"
       : "这封信将在 " +
         formatDate(current.data.unlockAt) +
-        " 开启，树主可提前阅读。";
+        " 向所有持链接的人公开，树主可提前阅读。";
   }
 
   $("nickname").addEventListener("input", () => {
@@ -5025,7 +4646,7 @@ body[data-view="success"] #sky {
       }
 
       const id = String(response.id);
-      const createdAt = Date.now();
+      const createdAt = response.createdAt || Date.now();
 
       // 使提交之前发起的旧 GET 响应失效。
       current.readSequence++;
@@ -5076,6 +4697,7 @@ body[data-view="success"] #sky {
       clearError($("treeError"));
 
       renderTree(current, id);
+      shower($("treeArt"));
 
       toast("祝福已挂上，愿它被温柔读到。");
 
@@ -5126,11 +4748,21 @@ body[data-view="success"] #sky {
   function renderOrnaments(current, arrivingId) {
     const fragment = document.createDocumentFragment();
 
-    const list = current.data.ornaments;
+    const all = current.data.ornaments;
+    const pages = Math.max(1, Math.ceil(all.length / slots.length));
+    const arrival = all.findIndex(o => o.id === arrivingId);
+    current.page = arrival >= 0 ? Math.floor(arrival / slots.length)
+      : Math.min(pages - 1, Math.max(0,current.page || 0));
+    const offset = current.page * slots.length;
+    const list = all.slice(offset,offset+slots.length);
+    $("pages").hidden = pages === 1;
+    $("pageLabel").textContent = (current.page + 1) + " / " + pages;
+    $("prev").disabled = current.page === 0;
+    $("next").disabled = current.page === pages - 1;
     const opened = current.data.unlocked;
 
     list.forEach((ornament, index) => {
-      const point = ornamentPosition(ornament.id);
+      const [x,y] = slots[index];
 
       const icon = iconNames.has(ornament.icon)
         ? ornament.icon
@@ -5153,8 +4785,9 @@ body[data-view="success"] #sky {
 
       button.type = "button";
 
-      button.style.left = point.x / 5 + "%";
-      button.style.top = point.y / 5.2 + "%";
+      button.dataset.icon = icon;
+      button.style.left = x / 5 + "%";
+      button.style.top = y / 5.2 + "%";
 
       button.style.setProperty(
         "--size",
@@ -5172,7 +4805,7 @@ body[data-view="success"] #sky {
       button.setAttribute(
         "aria-label",
         iconNames.get(icon) +
-        "，第 " + (index + 1) +
+        "，第 " + (index + offset + 1) +
         " 份祝福，" +
         (opened ? "点击阅读" : "封印中")
       );
@@ -5325,7 +4958,7 @@ body[data-view="success"] #sky {
 
     const delta = Math.max(
       0,
-      Math.ceil((current.data.unlockAt - now) / 1000)
+      Math.ceil((current.data.unlockAt - now - (current.clockOffset || 0)) / 1000)
     );
 
     if (current.lastSecond !== delta) {
@@ -5509,6 +5142,7 @@ body[data-view="success"] #sky {
       }
 
       const data = validateTree(response);
+      current.clockOffset = response.serverTime ? response.serverTime - Date.now() : 0;
       const previous = current.data;
 
       const justOpened = Boolean(
@@ -5523,16 +5157,28 @@ body[data-view="success"] #sky {
       current.fetching = false;
       current.unlockFailures = 0;
 
-      if (!data.unlocked && data.unlockAt <= Date.now()) {
+      if (!data.unlocked && data.unlockAt <= Date.now() + current.clockOffset) {
         current.nextUnlockAttempt = Date.now() +
           (options.unlock ? 5000 : 1500);
       } else {
         current.nextUnlockAttempt = 0;
       }
 
-      renderTree(current);
+      const newLetter = previous && data.messageCount > previous.messageCount
+        ? data.ornaments[data.ornaments.length - 1].id : null;
+      if (!options.background || newLetter || previous.unlocked !== data.unlocked ||
+          previous.unlockAt !== data.unlockAt || previous.messageCount !== data.messageCount ||
+          previous.ornaments.some((item,i) => item.id !== data.ornaments[i].id)) {
+        renderTree(current, newLetter);
+      }
+      if (newLetter && !justOpened) {
+        shower($("treeArt"));
+        toast("有新的祝福挂上了树");
+      }
 
+      if (first) current.identifying = identify(current);
       if (justOpened) {
+        shower($("treeArt"));
         playOpening(current);
       }
 
@@ -5616,10 +5262,192 @@ body[data-view="success"] #sky {
   });
 
   /* =========================================================
-     Owner Key 验证
-     仅在用户主动勾选后记住输入并验证成功的 Owner Key。
-     不使用 localStorage 存储树或留言数据。
+     备用码 验证
+     原本机存储仅用于迁移与移除。
+     本地索引仅保存树名与 ID。
      ========================================================= */
+
+  // Store only a local navigation index. A title or tree ID grants no privileges.
+  const temporaryKeys = new Map();
+  const libraryPrefix = "jianshu:tree:";
+  const oldPrefix = "jianshu:owner-key:";
+
+  function indexTree(id, title) {
+    try {
+      localStorage.setItem(libraryPrefix + id, title);
+      return true;
+    } catch { return false; }
+  }
+
+  function knownTrees() {
+    const trees = new Map();
+    try {
+      for (const name of Object.keys(localStorage)) {
+        const prefix = [libraryPrefix, oldPrefix].find(p => name.startsWith(p));
+        if (!prefix) continue;
+        const id = name.slice(prefix.length);
+        if (/^[\w-]{8,64}$/.test(id)) {
+          trees.set(id, prefix === libraryPrefix ? localStorage.getItem(name) : trees.get(id) || "以前种下的树");
+        }
+      }
+    } catch {}
+    for (const id of temporaryKeys.keys()) if (!trees.has(id)) trees.set(id, "本次打开的树");
+    return trees;
+  }
+
+  $("libraryButton").onclick = () => {
+    if (createBusy) return;
+    const list = $("library");
+    empty(list);
+    for (const [id,title] of knownTrees()) {
+      const entry = el("button","secondary",title);
+      entry.appendChild(svgIcon("i-arrow","icon"));
+      entry.onclick = () => navigate("/t/" + id);
+      list.appendChild(entry);
+    }
+    if (!list.childElementCount) list.appendChild(el("p","field-note","这里还没有树。种下第一棵树，或打开以前的分享链接，用备用码找回。"));
+    openModal("library");
+  };
+
+  function markOwner(current, owner) {
+    current.owner = owner;
+    if (session !== current) return;
+    $("ownerLabel").textContent = owner ? "管理我的树" : "找回树主身份";
+    $("plantAnother").hidden = owner;
+  }
+
+  // Verify the browser actually accepted the cookie before discarding a legacy key.
+  async function bindBrowser(id, key) {
+    const path = "/api/trees/" + id + "/owner/session";
+    if (key) await api(path, { method:"POST", key });
+    return (await api(path)).owner === true;
+  }
+
+  async function identify(current) {
+    const legacy = storedKey(current);
+    markOwner(current, false);
+    try {
+      const owner = await bindBrowser(current.id);
+      if (session !== current) return;
+      const migrated = !owner && legacy && await bindBrowser(current.id,legacy);
+      if (session !== current) return;
+      if (owner || migrated) {
+        if (indexTree(current.id, current.data.title) && legacy) removeLegacyKey(current);
+        temporaryKeys.delete(current.id);
+        markOwner(current,true);
+      } else if (temporaryKeys.has(current.id) || legacy) {
+        markOwner(current,true);
+      }
+    } catch {
+      // The owner endpoint rechecks on every action, even after a failed probe.
+      if (session === current && (knownTrees().has(current.id) || legacy)) markOwner(current,true);
+    }
+  }
+
+  $("forget").onclick = async () => {
+    const current = session;
+    if (!current || modalLocked || !confirm("移除后需要备用码才能重新管理这棵树。确定在此浏览器退出？")) return;
+    setModalLock(true);
+    try {
+      await api(current.path + "/owner/session", {method:"DELETE"});
+      temporaryKeys.delete(current.id);
+      removeLegacyKey(current);
+      try { localStorage.removeItem(libraryPrefix + current.id); } catch {}
+      if (session !== current) return;
+      markOwner(current,false);
+      closeModal(true,true);
+      toast("已在此浏览器退出这棵树");
+    } catch (err) {
+      if (current === session) toast(err.message);
+    } finally {
+      if (current === session) setModalLock(false);
+    }
+  };
+
+  $("plantAnother").onclick = () => navigate("/");
+  $("signature").onclick = () => {
+    $("signatureField").hidden = !$("signatureField").hidden;
+    $("signature").textContent = $("signatureField").hidden ? "＋ 添加署名" : "取消署名";
+    if ($("signatureField").hidden) $("ownerName").value = "";
+    else $("ownerName").focus();
+  };
+
+  function chooseDate(preset) {
+    const year = partsAt(Date.now()).year;
+    const suffix = preset === "eve" ? "-12-24T20:00" : "-12-25T00:00";
+    if (preset !== "custom") {
+      $("unlockAt").value = (parseShanghai(year + suffix) > Date.now() ? year : year+1) + suffix;
+      $("unlockAt").dispatchEvent(new Event("input"));
+    }
+    $("customDate").hidden = preset !== "custom";
+    for (const button of $("presets").children) button.setAttribute("aria-pressed",button.dataset.date === preset);
+    $("zone").textContent = preset === "custom" ? "北京时间" : $("unlockAt").value.slice(0,4) + " 年 · 北京时间";
+  }
+
+  for (const button of $("presets").children) button.onclick = () => chooseDate(button.dataset.date);
+  chooseDate("eve");
+
+  // Positions in a 500 × 520 canvas, ordered so sparse pages look balanced.
+  const slots = [
+    [250,113],[180,214],[322,222],[234,295],[142,375],[359,378],
+    [213,164],[287,168],[250,226],[158,289],[305,287],[216,377],[286,375],
+    [185,423],[250,426],[319,425]
+  ];
+
+  function pageBy(step) {
+    if (!session?.data) return;
+    session.page += step;
+    renderOrnaments(session);
+  }
+  $("prev").onclick = () => pageBy(-1);
+  $("next").onclick = () => pageBy(1);
+
+  function shower(host) {
+    if (motionQuery.matches || !host?.animate) return;
+    for(let i=0;i<(lowPower?12:30);i++) {
+      const spark=el("i","spark",i%3?"✦":"•");
+      const angle=Math.PI*2*i/(lowPower?12:30), distance=50+Math.random()*145;
+      spark.style.color=["#ffe49d","#ff9480","#f6fcff"][i%3];
+      host.appendChild(spark);
+      const motion=spark.animate([
+        {transform:"translate(0,0) scale(.2)",opacity:0},
+        {opacity:1,offset:.18},
+        {transform:"translate("+Math.cos(angle)*distance+"px,"+(Math.sin(angle)*distance+35)+"px) rotate(180deg)",opacity:0}
+      ],{duration:900+Math.random()*650,easing:"ease-out"});
+      motion.onfinish=()=>spark.remove();
+    }
+  }
+
+  $("treeArt").addEventListener("click",e=>{
+    if (!e.target.closest(".ornament")) shower($("treeArt"));
+  });
+
+  // Short original music-box loop, synthesized after a user gesture.
+  let sound, melodyTimer, note=0;
+  const melody=[76,79,83,86,83,79,74,78,81,85,81,78,72,76,79,83,86,83,71,74,78,81,79,78];
+  function playNote() {
+    if(document.hidden || !sound) return;
+    const osc=sound.createOscillator(),gain=sound.createGain(),now=sound.currentTime;
+    osc.frequency.value=440*Math.pow(2,(melody[note++%melody.length]-69)/12);
+    gain.gain.setValueAtTime(.00001,now);
+    gain.gain.exponentialRampToValueAtTime(.048,now+.016);
+    gain.gain.exponentialRampToValueAtTime(.00001,now+1.6);
+    osc.connect(gain).connect(sound.destination);osc.start();osc.stop(now+1.65);
+  }
+  $("music").onclick = () => {
+    if (sound) {
+      clearInterval(melodyTimer);
+      sound.close();sound=null;
+    } else {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return toast("当前浏览器不支持播放音乐");
+      sound=new Audio();sound.resume();playNote();
+      melodyTimer=setInterval(playNote,495);
+    }
+    $("music").setAttribute("aria-pressed",Boolean(sound));
+    $("music").setAttribute("aria-label",sound?"关闭音乐":"播放音乐");
+  };
+
 
   function keyStorageName(current) {
     return "jianshu:owner-key:" + safeSegment(current.id);
@@ -5635,23 +5463,8 @@ body[data-view="success"] #sky {
     }
   }
 
-  function saveStoredKey(current, value) {
-    try {
-      if (value) {
-        localStorage.setItem(
-          keyStorageName(current),
-          value
-        );
-      } else {
-        localStorage.removeItem(
-          keyStorageName(current)
-        );
-      }
-
-      return true;
-    } catch (_) {
-      return false;
-    }
+  function removeLegacyKey(current) {
+    try { localStorage.removeItem(keyStorageName(current)); } catch {}
   }
 
   function openAuth(errorMessage) {
@@ -5663,11 +5476,11 @@ body[data-view="success"] #sky {
       clearOwnerState();
     }
 
-    const saved = storedKey(current);
+    const saved = errorMessage ? "" : storedKey(current);
 
     $("ownerKeyInput").type = "password";
     $("ownerKeyInput").value = saved;
-    $("rememberKey").checked = Boolean(saved);
+    $("rememberKey").checked = true;
 
     $("authButton").disabled = false;
     $("ownerKeyInput").disabled = false;
@@ -5691,8 +5504,13 @@ body[data-view="success"] #sky {
     openModal("auth", true);
   }
 
-  $("ownerButton").addEventListener("click", () => {
-    openAuth();
+  $("ownerButton").addEventListener("click", async () => {
+    const current = session;
+    if (!current?.data) return;
+    await current.identifying;
+    if (session !== current || modalName) return;
+    if (current.owner) authenticate(true);
+    else openAuth();
   });
 
   $("toggleKey").addEventListener("click", () => {
@@ -5717,133 +5535,68 @@ body[data-view="success"] #sky {
     setNotice($("authValidation"), "");
   });
 
-  $("rememberKey").addEventListener("change", () => {
-    if (session && !$("rememberKey").checked) {
-      saveStoredKey(session, "");
-    }
-  });
-
   function ownerUnauthorized(current) {
     if (session !== current) return;
 
-    saveStoredKey(current, "");
+    temporaryKeys.delete(current.id);
+    markOwner(current,false);
 
     setModalLock(false);
     clearOwnerState();
 
-    openAuth("Owner Key 错误或已失效，请重新输入。");
+    openAuth("备用码 错误或已失效，请重新输入。");
   }
 
-  async function authenticate() {
+  async function authenticate(auto = false) {
     const current = session;
-
-    if (
-      !current ||
-      modalLocked ||
-      modalName !== "auth"
-    ) {
+    if (!current || modalLocked || current.authorizing || (!auto && modalName !== "auth")) return;
+    const key = auto ? temporaryKeys.get(current.id) || storedKey(current) || undefined
+      : $("ownerKeyInput").value.trim();
+    if (!auto && !/^[A-Za-z0-9_-]{32}$/.test(key)) {
+      setNotice($("authValidation"),"请粘贴完整的 32 位备用码。");
       return;
     }
-
-    const key = $("ownerKeyInput").value.trim();
-
-    if (!key) {
-      setNotice(
-        $("authValidation"),
-        "请输入 Owner Key。"
-      );
-
-      $("ownerKeyInput").focus();
-      return;
+    const remember = !auto && $("rememberKey").checked;
+    current.authorizing = true;
+    if (!auto) {
+      setModalLock(true);
+      clearError($("authError"));
+      busyButton($("authButton"),true,"正在验证…");
     }
-
-    const remember = $("rememberKey").checked;
-
-    clearError($("authError"));
-    setNotice($("authValidation"), "");
-
-    setModalLock(true);
-
-    $("ownerKeyInput").disabled = true;
-    $("rememberKey").disabled = true;
-    $("toggleKey").disabled = true;
-
-    busyButton(
-      $("authButton"),
-      true,
-      "正在验证…"
-    );
-
     try {
-      const result = await api(
-        current.path + "/owner",
-        { key }
-      );
-
-      if (
-        session !== current ||
-        modalName !== "auth"
-      ) {
-        return;
+      const result = await api(current.path + "/owner",{key});
+      if (session !== current) return;
+      const messages = validateMessages(result.messages);
+      if (remember) {
+        try {
+          if (!await bindBrowser(current.id,key)) throw Error();
+          if (!indexTree(current.id,result.title)) toast("请保留树链接，浏览器无法保存「我的树」列表。");
+          removeLegacyKey(current);
+          markOwner(current,true);
+          temporaryKeys.delete(current.id);
+        } catch { toast("验证成功，但浏览器没有记住身份，请保留备用码。"); }
       }
-
-      const messages = validateMessages(
-        result && result.messages
-      );
-
+      if (session !== current || (auto && modalName)) return;
       current.key = key;
+      current.authorized = true;
       current.ownerMessages = messages;
-
-      if (
-        !saveStoredKey(current, remember ? key : "") &&
-        remember
-      ) {
-        toast("已验证，但当前浏览器不允许保存 Owner Key。");
-      }
-
       $("ownerKeyInput").value = "";
-      $("ownerKeyInput").type = "password";
-
-      $("manageUnlockAt").value =
-        dateInputValue(current.data.unlockAt);
-
+      $("manageUnlockAt").value = dateInputValue(result.unlockAt);
       clearError($("manageError"));
       clearError($("manageTimeError"));
-
       setNotice($("manageDateValidation"), "");
-
-      setModalLock(false);
-
-      openModal("manage", true);
-      setModalLock(false);
-
+      openModal("manage",true);
       renderOwnerMessages(current);
-    } catch (err) {
-      if (session !== current) return;
-
-      if (err.status === 401) {
-        saveStoredKey(current, "");
-
-        setNotice(
-          $("authValidation"),
-          "Owner Key 错误，请检查后重新输入。"
-        );
-      } else {
-        showError(
-          $("authError"),
-          err.message,
-          authenticate
-        );
-      }
+    } catch(err) {
+      if (session !== current || (auto && modalName)) return;
+      if (err.status === 401) ownerUnauthorized(current);
+      else if (auto) toast(err.message);
+      else showError($("authError"),err.message,()=>authenticate());
     } finally {
-      if (session === current) {
+      current.authorizing = false;
+      if (session === current && !auto) {
         setModalLock(false);
-
-        $("ownerKeyInput").disabled = false;
-        $("rememberKey").disabled = false;
-        $("toggleKey").disabled = false;
-
-        busyButton($("authButton"), false);
+        busyButton($("authButton"),false);
       }
     }
   }
@@ -6038,7 +5791,7 @@ body[data-view="success"] #sky {
 
     if (
       !current ||
-      !current.key ||
+      !current.authorized ||
       modalLocked ||
       modalName !== "manage"
     ) {
@@ -6096,7 +5849,7 @@ body[data-view="success"] #sky {
 
     if (
       !current ||
-      !current.key ||
+      !current.authorized ||
       modalLocked ||
       modalName !== "manage"
     ) {
@@ -6188,7 +5941,7 @@ body[data-view="success"] #sky {
 
     if (
       !current ||
-      !current.key ||
+      !current.authorized ||
       modalLocked ||
       modalName !== "manage"
     ) {
@@ -6245,7 +5998,7 @@ body[data-view="success"] #sky {
 
       // 若改为未来的时间，立即清理已公开的正文视图；
       // 最终封印状态仍以重新请求的服务器响应为准。
-      if (unlockAt > Date.now()) {
+      if (unlockAt > Date.now() + current.clockOffset) {
         current.data.unlocked = false;
 
         delete current.data.messages;
@@ -6343,6 +6096,8 @@ body[data-view="success"] #sky {
 
   function resetBusyUI() {
     createBusy = false;
+    $("signature").disabled = false;
+    for (const button of $("presets").children) button.disabled = false;
     creatingVersion++;
 
     [
@@ -6392,7 +6147,8 @@ body[data-view="success"] #sky {
 
       session.readSequence++;
 
-      session.key = "";
+      session.authorized = false;
+      session.key = undefined;
       session.ownerMessages = [];
       session.data = null;
     }
@@ -6467,6 +6223,8 @@ body[data-view="success"] #sky {
     document.title = "正在打开祝福树 · 缄树";
 
     $("treeView").hidden = false;
+    $("ownerLabel").textContent="找回树主身份";
+    $("plantAnother").hidden=false;
     $("helpButton").hidden = true;
     $("shareButton").hidden = false;
 
@@ -6524,7 +6282,15 @@ body[data-view="success"] #sky {
 
     // 使用绝对时间计算差值，避免计时器漂移。
     current.timer = setInterval(() => {
+      if (current !== session) return;
       tick(current);
+      // Only poll visible, sealed trees. Skip reads while someone is composing.
+      if (current.data && !current.data.unlocked && !current.failed &&
+          !document.hidden && !modalName && !current.fetching && navigator.onLine !== false &&
+          Date.now() - current.lastLoaded > 30000 &&
+          current.data.unlockAt > Date.now() + current.clockOffset) {
+        loadTree(current,{background:true});
+      }
     }, 500);
 
     loadTree(current);
@@ -6662,6 +6428,7 @@ body[data-view="success"] #sky {
      ========================================================= */
 
   initIconChoices();
+  $("rememberKey").checked = true;
 
   try {
     paintLandscape();

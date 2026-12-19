@@ -116,12 +116,29 @@ async function getTree(db, id) {
     .first();
 }
 
+// Per-tree credentials keep multiple trees independent even in a shared browser.
+// Only the owner endpoint receives the cookie. Public links carry the id alone.
+function remember(response, request, id, key) {
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  response.headers.append("Set-Cookie",
+    "js_owner_" + id + "=" + key + "; Path=/api/trees/" + id +
+    "/owner; Max-Age=" + (key ? 31536000 : 0) + "; HttpOnly; SameSite=Strict" + secure);
+  return response;
+}
+
+function browserKey(request, id) {
+  const prefix = "js_owner_" + id + "=";
+  const entry = (request.headers.get("Cookie") || "").split(";")
+    .map(value => value.trim()).find(value => value.startsWith(prefix));
+  return entry ? entry.slice(prefix.length) : "";
+}
+
 async function requireOwner(request, db, id) {
   const tree = await getTree(db, id);
   if (!tree) return { error: fail(404, "未找到这棵树，请检查链接。") };
-  const key = request.headers.get("X-Owner-Key") || "";
+  const key = request.headers.get("X-Owner-Key") ?? browserKey(request, id);
   if (!key || !timingSafeEqual(await sha256Hex(key), tree.owner_key_hash)) {
-    return { error: fail(401, "Owner Key 错误，请检查后重新输入。") };
+    return { error: fail(401, "请在原浏览器打开，或输入正确的备用码。") };
   }
   return { tree };
 }
@@ -175,10 +192,10 @@ async function createTree(request, db) {
     .run();
 
   const origin = new URL(request.url).origin;
-  return json(
+  return remember(json(
     { treeId, ownerKey, shareUrl: `${origin}/t/${treeId}` },
     201
-  );
+  ), request, treeId, ownerKey);
 }
 
 async function readTree(db, id) {
@@ -201,6 +218,7 @@ async function readTree(db, id) {
     ownerName: tree.owner_name,
     unlockAt: tree.unlock_at,
     unlocked,
+    serverTime: Date.now(),
     messageCount: ornaments.length,
     ornaments: ornaments.map((o) => ({
       id: o.id,
@@ -232,24 +250,17 @@ async function createMessage(request, db, id) {
   if (!content.trim()) return fail(400, "请写下你的祝福。");
   if (charLen(content) > 4000) return fail(400, "正文最多 4000 字。");
 
-  const countRow = await db
-    .prepare("SELECT COUNT(*) AS c FROM messages WHERE tree_id = ?")
-    .bind(id)
-    .first();
-  if (countRow && countRow.c >= MAX_MESSAGES_PER_TREE) {
-    return fail(403, "这棵树上的祝福已经挂满了。");
-  }
-
   const msgId = randomId(12);
   const now = Date.now();
-  await db
+  const inserted = await db
     .prepare(
       `INSERT INTO messages (id, tree_id, nickname, content, icon, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`
+       SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM messages WHERE tree_id = ?) < ?`
     )
-    .bind(msgId, id, nickname, content, icon, now)
+    .bind(msgId, id, nickname, content, icon, now, id, MAX_MESSAGES_PER_TREE)
     .run();
 
+  if (!inserted.meta.changes) return fail(403, "这棵树上的祝福已经挂满了。");
   return json({ id: msgId, createdAt: now }, 201);
 }
 
@@ -306,7 +317,7 @@ export default {
     // 分享链接 /t/:id 返回单页前端
     if (path === "/t" || path.startsWith("/t/")) {
       if (env.ASSETS) {
-        return env.ASSETS.fetch(new URL("/index.html", url.origin));
+        return env.ASSETS.fetch(new URL("/", url.origin));
       }
       return fail(500, "静态资源未就绪。");
     }
@@ -325,27 +336,42 @@ export default {
       await ensureSchema(env.DB);
       const seg = path.split("/").filter(Boolean); // ["api","trees",...]
       const method = request.method;
+      const origin = request.headers.get("Origin");
+      if (method !== "GET" && origin && origin !== url.origin) {
+        return fail(403, "请在本站操作。");
+      }
 
       if (seg.length === 2 && seg[1] === "trees") {
         if (method !== "POST") return fail(405, "方法不允许。");
-        return createTree(request, env.DB);
+        return await createTree(request, env.DB);
       }
 
       if (seg.length >= 3 && seg[1] === "trees") {
-        const id = decodeURIComponent(seg[2]);
+        const id = seg[2];
         if (!ID_RE.test(id)) return fail(404, "未找到这棵树，请检查链接。");
 
         if (seg.length === 3) {
           if (method !== "GET") return fail(405, "方法不允许。");
-          return readTree(env.DB, id);
+          return await readTree(env.DB, id);
         }
         if (seg.length === 4 && seg[3] === "messages") {
           if (method !== "POST") return fail(405, "方法不允许。");
-          return createMessage(request, env.DB, id);
+          return await createMessage(request, env.DB, id);
+        }
+        if (seg.length === 5 && seg[3] === "owner" && seg[4] === "session") {
+          if (method === "DELETE") return remember(json({ ok: true }), request, id, "");
+          if (method !== "GET" && method !== "POST") return fail(405, "方法不允许。");
+          const key = request.headers.get("X-Owner-Key");
+          if (method === "POST" && !key) return fail(400, "请输入备用码。");
+          if (!key && !browserKey(request, id)) return json({ owner: false });
+          const { error } = await requireOwner(request, env.DB, id);
+          if (error) return error;
+          const response = json({ owner: true });
+          return method === "POST" ? remember(response, request, id, key) : response;
         }
         if (seg.length === 4 && seg[3] === "owner") {
-          if (method === "GET") return ownerRead(request, env.DB, id);
-          if (method === "PATCH") return ownerPatch(request, env.DB, id);
+          if (method === "GET") return await ownerRead(request, env.DB, id);
+          if (method === "PATCH") return await ownerPatch(request, env.DB, id);
           return fail(405, "方法不允许。");
         }
         if (
@@ -354,9 +380,9 @@ export default {
           seg[4] === "messages"
         ) {
           if (method !== "DELETE") return fail(405, "方法不允许。");
-          const msgId = decodeURIComponent(seg[5]);
+          const msgId = seg[5];
           if (!ID_RE.test(msgId)) return fail(404, "未找到这封来信。");
-          return ownerDeleteMessage(request, env.DB, id, msgId);
+          return await ownerDeleteMessage(request, env.DB, id, msgId);
         }
       }
 
