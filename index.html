@@ -971,9 +971,10 @@ body[data-view="success"] #sky {
 
 .tree-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 13px;
+  gap: 4px 13px;
   margin-top: 7px;
 }
 
@@ -2490,9 +2491,6 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       </svg>
       分享链接
     </button>
-    <button type="button" class="quiet-btn" id="shareImageButton" hidden>
-      分享图
-    </button>
     </nav>
   </header>
 
@@ -2748,6 +2746,12 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
               装扮我的树
             </button>
             <button class="quiet-btn" type="button" id="plantAnother">我也种一棵</button>
+            <button class="quiet-btn" type="button" id="shareImageButton" hidden>
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-share" xlink:href="#i-share"/>
+              </svg>
+              分享图
+            </button>
             <button class="quiet-btn" type="button" id="refreshButton">
               <svg class="icon" aria-hidden="true">
                 <use href="#i-refresh" xlink:href="#i-refresh"/>
