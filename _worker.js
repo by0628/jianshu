@@ -15,7 +15,8 @@ let schemaReady = null;
 
 function ensureSchema(db) {
   if (!schemaReady) {
-    schemaReady = db.batch([
+    schemaReady = (async () => {
+      await db.batch([
       db.prepare(
         `CREATE TABLE IF NOT EXISTS trees (
            id TEXT PRIMARY KEY,
@@ -33,6 +34,7 @@ function ensureSchema(db) {
            nickname TEXT NOT NULL DEFAULT '',
            content TEXT NOT NULL,
            icon TEXT NOT NULL DEFAULT 'bauble',
+           sealed INTEGER NOT NULL DEFAULT 0,
            created_at INTEGER NOT NULL
          )`
       ),
@@ -40,7 +42,18 @@ function ensureSchema(db) {
         `CREATE INDEX IF NOT EXISTS idx_messages_tree
            ON messages(tree_id, created_at)`
       ),
-    ]).catch((err) => {
+      ]);
+      // 旧库迁移：补 sealed 列；已存在时忽略重复加列错误。
+      try {
+        await db
+          .prepare(
+            "ALTER TABLE messages ADD COLUMN sealed INTEGER NOT NULL DEFAULT 0"
+          )
+          .run();
+      } catch (err) {
+        if (!/duplicate column/i.test(String(err && err.message))) throw err;
+      }
+    })().catch((err) => {
       schemaReady = null;
       throw err;
     });
@@ -143,19 +156,24 @@ async function requireOwner(request, db, id) {
   return { tree };
 }
 
-async function listMessages(db, treeId) {
+// hideSealed=true（树主预览且未解锁）时，保密留言正文在 SQL 层就不取出，
+// 只返回空字符串 + sealed 标记，昵称照常返回。
+async function listMessages(db, treeId, hideSealed = false) {
   const { results } = await db
     .prepare(
-      `SELECT id, nickname, content, icon, created_at
+      `SELECT id, nickname,
+              CASE WHEN ? = 1 AND sealed = 1 THEN '' ELSE content END AS content,
+              icon, sealed, created_at
          FROM messages WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
     )
-    .bind(treeId)
+    .bind(hideSealed ? 1 : 0, treeId)
     .all();
   return results.map((m) => ({
     id: m.id,
     nickname: m.nickname,
     content: m.content,
     icon: m.icon,
+    sealed: m.sealed === 1,
     createdAt: m.created_at,
   }));
 }
@@ -241,13 +259,10 @@ async function createMessage(request, db, id) {
   const body = await readBody(request);
   if (!body) return fail(400, "请求数据不正确，请重试。");
 
-  // 对树主也匿名：昵称一律存空字符串，不落库任何可识别信息。
   const nickname =
-    body.anonymous === true
-      ? ""
-      : typeof body.nickname === "string"
-        ? body.nickname.trim()
-        : "";
+    typeof body.nickname === "string" ? body.nickname.trim() : "";
+  // 内容保密：解锁前树主预览也不下发正文，解锁后正常可见。
+  const sealed = body.sealed === true ? 1 : 0;
   const content = typeof body.content === "string" ? body.content : "";
   const icon = ICONS.has(body.icon) ? body.icon : "bauble";
 
@@ -259,10 +274,10 @@ async function createMessage(request, db, id) {
   const now = Date.now();
   const inserted = await db
     .prepare(
-      `INSERT INTO messages (id, tree_id, nickname, content, icon, created_at)
-       SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM messages WHERE tree_id = ?) < ?`
+      `INSERT INTO messages (id, tree_id, nickname, content, icon, sealed, created_at)
+       SELECT ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM messages WHERE tree_id = ?) < ?`
     )
-    .bind(msgId, id, nickname, content, icon, now, id, MAX_MESSAGES_PER_TREE)
+    .bind(msgId, id, nickname, content, icon, sealed, now, id, MAX_MESSAGES_PER_TREE)
     .run();
 
   if (!inserted.meta.changes) return fail(403, "这棵树上的祝福已经挂满了。");
@@ -272,12 +287,14 @@ async function createMessage(request, db, id) {
 async function ownerRead(request, db, id) {
   const { tree, error } = await requireOwner(request, db, id);
   if (error) return error;
+  const unlocked = Date.now() >= tree.unlock_at;
   return json({
     title: tree.title,
     ownerName: tree.owner_name,
     unlockAt: tree.unlock_at,
-    unlocked: Date.now() >= tree.unlock_at,
-    messages: await listMessages(db, id),
+    unlocked,
+    // 未解锁时保密留言正文不下发；普通留言树主仍可提前预览。
+    messages: await listMessages(db, id, !unlocked),
   });
 }
 

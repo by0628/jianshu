@@ -2631,8 +2631,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
           </div>
 
           <label class="check-label">
-            <input type="checkbox" id="anonymousToOwner">
-            对树主也匿名（勾选后不保存昵称，树主也看不到你是谁）
+            <input type="checkbox" id="sealedContent">
+            内容保密（解锁前树主也看不到正文，解锁后可见）
           </label>
 
           <div class="field">
@@ -3295,6 +3295,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       icon: typeof message.icon === "string"
         ? message.icon
         : DEFAULT_ICON,
+      sealed: message.sealed === true,
       createdAt: message.createdAt
     }));
   }
@@ -4502,15 +4503,11 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   }
 
   function validateLetter(showEmpty = false) {
-    const anonymous = $("anonymousToOwner").checked;
-
-    let nicknameLength = setCount(
+    const nicknameLength = setCount(
       $("nickname"),
       $("nicknameCount"),
       30
     );
-
-    if (anonymous) nicknameLength = 0;
 
     const contentLength = setCount(
       $("messageContent"),
@@ -4551,7 +4548,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   }
 
   function resetLetter() {
-    $("anonymousToOwner").checked = false;
+    $("sealedContent").checked = false;
     $("nickname").disabled = false;
     $("nickname").placeholder = "留下你的名字，或保持匿名";
     $("nickname").value = "";
@@ -4571,7 +4568,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       ? "这棵树已经开启，挂上后所有持链接的人都能读到。"
       : "这封信将在 " +
         formatDate(current.data.unlockAt) +
-        " 向所有持链接的人公开，树主可提前阅读。";
+        " 向所有持链接的人公开；勾选内容保密的，树主也要等解锁才能读。";
   }
 
   $("nickname").addEventListener("input", () => {
@@ -4579,16 +4576,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     validateLetter();
   });
 
-  $("anonymousToOwner").addEventListener("change", () => {
-    const anonymous = $("anonymousToOwner").checked;
-
-    if (anonymous) $("nickname").value = "";
-
-    $("nickname").disabled = anonymous;
-    $("nickname").placeholder = anonymous
-      ? "已匿名，树主也看不到昵称"
-      : "留下你的名字，或保持匿名";
-
+  $("sealedContent").addEventListener("change", () => {
     clearError($("messageError"));
     validateLetter();
   });
@@ -4609,9 +4597,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
   });
 
   function setLetterDisabled(disabled) {
-    $("nickname").disabled =
-      disabled || $("anonymousToOwner").checked;
-    $("anonymousToOwner").disabled = disabled;
+    $("nickname").disabled = disabled;
+    $("sealedContent").disabled = disabled;
     $("messageContent").disabled = disabled;
 
     $("iconChoices").querySelectorAll("button").forEach(button => {
@@ -4641,11 +4628,9 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       return;
     }
 
-    const anonymous = $("anonymousToOwner").checked;
-
     const body = {
-      nickname: anonymous ? "" : $("nickname").value.trim(),
-      anonymous,
+      nickname: $("nickname").value.trim(),
+      sealed: $("sealedContent").checked,
       content: $("messageContent").value,
       icon: selectedIcon
     };
@@ -4711,6 +4696,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
           nickname: body.nickname,
           content: body.content,
           icon: body.icon,
+          sealed: body.sealed,
           createdAt
         });
       }
@@ -5693,6 +5679,8 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
       summary.appendChild(meta);
 
+      // 保密且未解锁：服务端未下发正文，显示占位文案。
+      const sealedHidden = message.sealed && !message.content;
       const plain = message.content.replace(/\s+/g, " ").trim();
       const chars = Array.from(plain);
 
@@ -5700,8 +5688,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         el(
           "p",
           "letter-excerpt",
-          chars.slice(0, 64).join("") +
-          (chars.length > 64 ? "…" : "")
+          sealedHidden
+            ? "内容保密，解锁后可见"
+            : chars.slice(0, 64).join("") +
+              (chars.length > 64 ? "…" : "")
         )
       );
 
@@ -5713,7 +5703,9 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
       details.addEventListener("toggle", () => {
         full.textContent = details.open
-          ? message.content
+          ? sealedHidden
+            ? "内容保密，解锁后可见"
+            : message.content
           : "";
       });
 

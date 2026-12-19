@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS messages (
   nickname TEXT NOT NULL DEFAULT '',
   content TEXT NOT NULL,
   icon TEXT NOT NULL DEFAULT 'bauble',
+  sealed INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_messages_tree ON messages(tree_id, created_at);
