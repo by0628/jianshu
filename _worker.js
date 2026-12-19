@@ -8,13 +8,15 @@ const ICONS = new Set([
   "bauble", "star", "moon", "bell",
   "snowflake", "heart", "gift", "diamond",
   "envelope", "gingerbread", "candy", "stocking",
-  "pinecone", "cocoa", "holly", "snowman",
+  "pinecone", "cocoa", "holly", "candle",
+  "wreath", "mitten", "reindeer", "snowman",
 ]);
+// 装扮白名单与前端 DECOR_OPTIONS 保持一致；旧值全部保留兼容，非法值拒绝。
 const DECOR = {
-  tree: new Set(["fir", "pine", "silver"]),
-  topper: new Set(["star", "bow", "snowflake"]),
-  lights: new Set(["gold", "color", "off"]),
-  bg: new Set(["snow", "hearth", "aurora"]),
+  tree: new Set(["fir", "pine", "silver", "cedar", "golden", "blush"]),
+  topper: new Set(["star", "bow", "snowflake", "moon", "bell", "heart"]),
+  lights: new Set(["gold", "color", "ice", "rose", "violet", "off"]),
+  bg: new Set(["snow", "hearth", "aurora", "lake", "forest", "dawn"]),
 };
 const DEFAULT_DECOR = { tree: "fir", topper: "star", lights: "gold", bg: "snow" };
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
