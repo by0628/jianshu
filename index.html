@@ -2172,6 +2172,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 .share-image-actions .primary,.share-image-actions .secondary{width:100%}
 #manageUnlockAt:disabled,#saveTimeButton:disabled{opacity:.45;cursor:not-allowed}
 .time-locked-note{color:#ffdf9e}
+.letter-char-count{border-color:#ffda9166;color:#ffdf9e;background:#ffcb7214}
 
 </style>
 </head>
@@ -3310,6 +3311,17 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
     return Array.from(value).length;
   }
 
+  // 未拆封字数：服务端只下发数字。旧缓存/旧接口没有该字段时为 null，
+  // 显示处跳过，不报错。
+  function validCharCount(value) {
+    return Number.isInteger(value) && value >= 0 ? value : null;
+  }
+
+  function charCountText(value) {
+    const count = validCharCount(value);
+    return count === null ? "" : "共 " + count + " 字";
+  }
+
   function validId(value) {
     return (
       (typeof value === "string" || typeof value === "number") &&
@@ -3693,6 +3705,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         ? message.nickname
         : "",
       content: message.content,
+      charCount: validCharCount(message.charCount),
       icon: typeof message.icon === "string"
         ? message.icon
         : DEFAULT_ICON,
@@ -3739,6 +3752,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
           ? ornament.icon
           : DEFAULT_ICON,
         visibility: ornament.visibility === "private" ? "private" : "public",
+        charCount: validCharCount(ornament.charCount),
         unlockAt: timestamp(ornament.unlockAt),
         createdAt: ornament.createdAt
       }))
@@ -6201,6 +6215,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
           id,
           icon: body.icon,
           visibility: response.visibility || body.visibility,
+          charCount: charLength(body.content || ""),
           unlockAt: timestamp(response.unlockAt) || current.data.unlockAt,
           createdAt
         });
@@ -6354,7 +6369,12 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         iconNames.get(icon) +
         "，第 " + (index + offset + 1) +
         " 份祝福，" +
-        (openedIds.has(ornament.id) ? "点击阅读" : "封印中")
+        (openedIds.has(ornament.id)
+          ? "点击阅读"
+          : "封印中" +
+            (charCountText(ornament.charCount)
+              ? "，" + charCountText(ornament.charCount)
+              : ""))
       );
 
       const inner = el("span", "ornament-inner");
@@ -6405,15 +6425,20 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         ? ornament.unlockAt : data.unlockAt;
       const due = letterUnlockAt <= Date.now() + (current.clockOffset || 0);
 
+      const countText = ornament
+        ? charCountText(ornament.charCount) : "";
       if (ornament && ornament.visibility === "private" && due) {
         $("sealedHeading").textContent = "只给树主的信";
-        $("sealedTime").textContent = "这封信拆封后也只有树主能读。";
+        $("sealedTime").textContent =
+          "这封信拆封后也只有树主能读。" +
+          (countText ? "这封信" + countText + "。" : "");
       } else {
         const date = partsAt(letterUnlockAt);
         $("sealedHeading").textContent =
           "封印中 · " + date.month + " 月 " + date.date + " 日开启";
         $("sealedTime").textContent =
-          formatDate(letterUnlockAt) + "（北京时间）";
+          formatDate(letterUnlockAt) + "（北京时间）" +
+          (countText ? " · 这封信" + countText : "");
       }
 
       openModal("sealed");
@@ -7334,6 +7359,13 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         ));
       }
 
+      if (locked && charCountText(message.charCount)) {
+        meta.appendChild(el(
+          "span", "letter-tag letter-char-count",
+          charCountText(message.charCount)
+        ));
+      }
+
       meta.appendChild(
         el(
           "time",
@@ -7358,7 +7390,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
           "p",
           "letter-excerpt",
           sealedHidden
-            ? "封印中 · " + formatDate(message.unlockAt, false) + " 后可读"
+            ? "封印中 · " + formatDate(message.unlockAt, false) + " 后可读" +
+              (charCountText(message.charCount)
+                ? " · " + charCountText(message.charCount)
+                : "")
             : chars.slice(0, 64).join("") +
               (chars.length > 64 ? "…" : "")
         )
@@ -7375,7 +7410,10 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
         if (!details.open) return;
         full.appendChild(document.createTextNode(
           sealedHidden
-            ? "这封信还在封印中，" + formatDate(message.unlockAt) + "（北京时间）后可读。"
+            ? "这封信还在封印中，" + formatDate(message.unlockAt) + "（北京时间）后可读。" +
+              (charCountText(message.charCount)
+                ? "这封信" + charCountText(message.charCount) + "。"
+                : "")
             : message.content
         ));
         if (!sealedHidden && message.image) {

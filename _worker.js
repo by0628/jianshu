@@ -259,6 +259,12 @@ function mapMessage(m, now) {
     id: m.id,
     nickname: m.nickname,
     content: m.content,
+    // 字数口径与 4000 字限制一致：按 Unicode 字符（码点）计。
+    // SQL LENGTH(content) 对中文/emoji 同样按字符计，与 charLen 一致；
+    // 未拆封时正文不下发，只下发这个数字。
+    charCount: Number.isInteger(m.char_count)
+      ? m.char_count
+      : charLen(m.content || ""),
     icon: m.icon,
     visibility: m.visibility === "private" ? "private" : "public",
     // 图片与正文同可见性：调用方 SQL 已保证不该给的图片不取出，
@@ -280,6 +286,7 @@ async function ownerMessages(db, treeId, now) {
               CASE WHEN unlock_at > ? THEN '' ELSE nickname END AS nickname,
               CASE WHEN unlock_at > ? THEN '' ELSE content END AS content,
               CASE WHEN unlock_at > ? THEN NULL ELSE image END AS image,
+              LENGTH(content) AS char_count,
               icon, visibility, unlock_at, created_at
          FROM messages WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
     )
@@ -339,13 +346,15 @@ async function readTree(db, id) {
       .bind(id),
     db
       .prepare(
-        `SELECT id, icon, visibility, unlock_at, created_at FROM messages
+        `SELECT id, icon, visibility, unlock_at, created_at,
+                LENGTH(content) AS char_count FROM messages
           WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
       )
       .bind(id),
     db
       .prepare(
-        `SELECT id, nickname, content, image, icon, visibility, unlock_at, created_at
+        `SELECT id, nickname, content, image, icon, visibility, unlock_at, created_at,
+                LENGTH(content) AS char_count
            FROM messages
           WHERE tree_id = ? AND visibility = 'public' AND unlock_at <= ?
           ORDER BY created_at ASC, id ASC`
@@ -368,6 +377,8 @@ async function readTree(db, id) {
       id: o.id,
       icon: o.icon,
       visibility: o.visibility === "private" ? "private" : "public",
+      // 字数不算泄密：访客未拆封也能看到写了多少字，正文/昵称/图片仍不下发。
+      charCount: Number.isInteger(o.char_count) ? o.char_count : null,
       unlockAt: o.unlock_at,
       createdAt: o.created_at,
     })),
