@@ -278,19 +278,19 @@ function mapMessage(m, now) {
   };
 }
 
-// 树主可看全部信，但未到该信拆封时间时昵称/正文在 SQL 层就不取出。
+// 树主可看全部信；未到该信拆封时间时可看留言者昵称，
+// 但正文/图片在 SQL 层就不取出、不下发。访客接口不走这里。
 async function ownerMessages(db, treeId, now) {
   const { results } = await db
     .prepare(
-      `SELECT id,
-              CASE WHEN unlock_at > ? THEN '' ELSE nickname END AS nickname,
+      `SELECT id, nickname,
               CASE WHEN unlock_at > ? THEN '' ELSE content END AS content,
               CASE WHEN unlock_at > ? THEN NULL ELSE image END AS image,
               LENGTH(content) AS char_count,
               icon, visibility, unlock_at, created_at
          FROM messages WHERE tree_id = ? ORDER BY created_at ASC, id ASC`
     )
-    .bind(now, now, now, treeId)
+    .bind(now, now, treeId)
     .all();
   return results.map((m) => mapMessage(m, now));
 }

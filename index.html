@@ -2805,7 +2805,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
             <span>02</span>
             <div>
               <h3>挂上你的祝福</h3>
-              <p>朋友打开链接，选择一枚挂饰，写下最多 4000 字的留言（还能附一张图片），并选「只给树主看」或「公开挂在树上」。拆封前，大家都只看到挂饰，图片也一样封着。</p>
+              <p>朋友打开链接，选择一枚挂饰，写下最多 4000 字的留言（还能附一张图片），并选「只给树主看」或「公开挂在树上」。拆封前，访客只看到挂饰，树主能看到留言者的名字，正文和图片都封着。</p>
             </div>
           </div>
 
@@ -5952,7 +5952,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       ? formatDate(unlockAt, false) + " 后"
       : "挂上后";
     $("visibilityHint").textContent = selectedVisibility === "private"
-      ? when + "，仅树主可读。拆封前大家都只看到挂饰。"
+      ? when + "，仅树主可读。拆封前树主能看到你的名字，正文封着。"
       : when + "，拿到链接的人都能读。昵称留空就是匿名。";
     $("nickname").placeholder = selectedVisibility === "private"
       ? "留下你的名字，只有树主能看到"
@@ -7434,11 +7434,16 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
       meta.appendChild(ornament);
 
       const locked = message.locked && !message.content;
+      // 树主拆封前可看留言者昵称（正文/图片仍封印）；访客侧不变。
       meta.appendChild(
         el(
           "span",
           "letter-name",
-          locked ? "封印中的来信" : (message.nickname.trim() || "匿名来信")
+          locked && !owner
+            ? "封印中的来信"
+            : locked
+              ? (message.nickname.trim() || "匿名")
+              : (message.nickname.trim() || "匿名来信")
         )
       );
 
@@ -7470,7 +7475,7 @@ input::placeholder, textarea::placeholder { color:#a1b6d2; }
 
       summary.appendChild(meta);
 
-      // 未到拆封时间：服务端未下发昵称/正文，显示占位文案。
+      // 未到拆封时间：服务端未下发正文/图片（树主可见昵称），显示占位文案。
       const sealedHidden = locked;
       const plain = message.content.replace(/\s+/g, " ").trim();
       const chars = Array.from(plain);
